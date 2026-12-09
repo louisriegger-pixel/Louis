@@ -4,165 +4,196 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vokabeltrainer</title>
-<meta name="claude:search" content="Ein Vokabeltrainer: Man fotografiert eine deutsche Buchseite, und Claude sucht daraus bis zu 30 wichtige Vokabeln mit zwei bis drei Übersetzungen ins Englische oder Thailändische heraus. Im Test sieht man das deutsche Wort und wählt die richtige Übersetzung aus vier Vorschlägen; am Ende gibt es Punkte und eine ungefähre Schulnote. Gestaltet wie ein liniertes Vokabelheft mit rotem Rand und Textmarker-Gelb.">
+<meta name="claude:search" content="Ein Vokabeltrainer: Man fotografiert eine deutsche Buchseite, und Claude sucht daraus bis zu 30 wichtige Vokabeln mit zwei bis drei Übersetzungen ins Englische oder Thailändische heraus. Im Test sieht man das deutsche Wort und wählt die richtige Übersetzung aus vier bunten Vorschlägen; am Ende gibt es Punkte, einen Fortschrittsring und eine ungefähre Schulnote. Hell und klar gestaltet im Stil einer iPhone-App, mit runden weißen Karten und fröhlichen Farben.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: freundlich, ruhig, wie ein Schulheft, das mitdenkt.
-   IDEA: ein liniertes Vokabelheft mit rotem Rand; Wörter stehen handschriftlich in zwei Spalten.
-   PICTURE: die Heftseite selbst – erst die Fotofläche, dann die Vokabelliste, dann die Abfragekarte.
-   COLOUR and TYPE: Papierweiß, Füllerblau, Randrot, Textmarker-Gelb; Patrick Hand für Wörter, Atkinson Hyperlegible für alles andere.
-   LAYOUT: eine Spalte bis 860px, Schritte als Reiter oben, alles auf der Heftseite. */
+/* VOICE: hell, froh, aufgeräumt – wie eine gute iPhone-App für die Schule.
+   IDEA: ein Lernkarten-Stapel in Systemfarben: jede Vokabel bekommt ihre eigene Farbe.
+   PICTURE: oben die große Fotokarte mit bunt markierter Buchseite; im Test vier farbige Antwortkacheln; am Ende ein Fortschrittsring.
+   COLOUR and TYPE: Hellgrau #f5f5f7, weiße Karten, Systemblau als Leitfarbe, dazu Grün, Orange, Pink, Lila, Türkis; SF Pro bzw. Inter.
+   LAYOUT: eine Spalte bis 760px, Segment-Schalter oben, darunter weiße Karten mit großem Radius. */
 :root{color-scheme:light dark;
---bg:light-dark(#e9eef8,#0c1120);--paper:light-dark(#ffffff,#141b2e);--line:light-dark(#d3def3,#24304d);
---ink:light-dark(#1b2340,#e7ebf6);--soft:light-dark(#5a6482,#9aa5c4);--blue:light-dark(#2347c8,#8ea8ff);
---red:light-dark(#e0464f,#ff7a80);--mark:light-dark(#ffe45c,#7a6a12);--ok:light-dark(#1f7a4a,#6fe0a2);--okbg:light-dark(#e3f6ea,#123423);
---bad:light-dark(#b8323a,#ff8d93);--badbg:light-dark(#fde7e8,#3a1519)}
+--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--fill:light-dark(#f2f2f7,#2c2c2e);--line:light-dark(#e5e5ea,#38383a);
+--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#6e6e73,#a1a1a6);
+--blue:light-dark(#007aff,#0a84ff);--green:light-dark(#28b44e,#30d158);--orange:light-dark(#ff8a00,#ff9f0a);--pink:light-dark(#ff2d55,#ff375f);
+--purple:light-dark(#af52de,#bf5af2);--teal:light-dark(#1fa7c4,#64d2ff);--yellow:light-dark(#ffcc00,#ffd60a);--red:light-dark(#ff3b30,#ff453a);
+--c0:var(--blue);--c1:var(--orange);--c2:var(--green);--c3:var(--pink);--c4:var(--purple);--c5:var(--teal);
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;
+--shadow:0 1px 2px light-dark(#0000000d,#0000),0 8px 28px light-dark(#0000000f,#0000)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-.hand{font-family:"Patrick Hand","Comic Sans MS",cursive}
-.wrap{max-width:860px;margin:0 auto;padding:clamp(16px,4vw,40px) max(4vw,12px) 60px}
-header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 20px;margin-bottom:14px}
-h1{font:400 clamp(36px,6vw,50px)/1.05 "Patrick Hand",cursive;margin:0;color:var(--blue);text-wrap:balance}
-header p{margin:0;color:var(--soft);max-width:44ch}
-nav{display:flex;gap:6px;flex-wrap:wrap}
-nav button{flex:1 1 0;min-height:44px;border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--soft);font:700 15px/1 inherit;cursor:pointer;padding:0 14px;white-space:nowrap}
-nav button[aria-selected=true]{background:var(--paper);color:var(--ink)}
-nav button:disabled{opacity:.45;cursor:default}
-.page{background:var(--paper);border-radius:0 0 14px 14px;box-shadow:0 1px 0 var(--line),0 18px 40px -24px #0b1a4d66;padding:22px clamp(14px,3vw,30px) 28px clamp(52px,8vw,72px);position:relative;
-background-image:linear-gradient(90deg,transparent calc(clamp(40px,6.5vw,58px) - 1px),var(--red) calc(clamp(40px,6.5vw,58px) - 1px),var(--red) clamp(40px,6.5vw,58px),transparent clamp(40px,6.5vw,58px)),repeating-linear-gradient(180deg,transparent 0 35px,var(--line) 35px 36px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 var(--sans);letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,5vw,48px) max(4vw,14px) 60px}
+header{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.icon{flex:none;width:60px;height:60px;border-radius:15px;background:var(--blue);display:grid;place-items:center;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--blue) 70%,transparent)}
+.icon svg{width:38px;height:38px}
+h1{font:800 clamp(32px,6vw,44px)/1.05 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;letter-spacing:-.03em;margin:0;text-wrap:balance}
+header p{margin:2px 0 0;color:var(--soft);font-size:16px}
+nav{display:flex;gap:2px;padding:3px;border-radius:12px;background:light-dark(#e3e3e8,#1c1c1e);margin-bottom:18px}
+nav button{flex:1 1 0;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:500 15px/1 var(--sans);cursor:pointer;padding:0 8px;white-space:nowrap;transition:background .2s,box-shadow .2s}
+nav button[aria-selected=true]{background:light-dark(#fff,#636366);font-weight:600;box-shadow:0 2px 6px #0000001f}
+nav button:disabled{opacity:.35;cursor:default}
+.page{display:block}
 section[hidden]{display:none}
-h2{font:400 30px/1.1 "Patrick Hand",cursive;margin:0 0 10px}
-.drop{display:grid;place-items:center;text-align:center;gap:10px;min-height:300px;border:2.5px dashed var(--blue);border-radius:14px;padding:22px;background:color-mix(in srgb,var(--paper) 85%,transparent);cursor:pointer;transition:background .2s}
-.drop.over{background:color-mix(in srgb,var(--mark) 35%,var(--paper))}
-.drop img{max-width:100%;max-height:420px;border-radius:8px;box-shadow:0 8px 24px -12px #0006}
-.drop svg{width:min(240px,60%);height:auto}
+.box{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:clamp(18px,3.5vw,28px);margin-bottom:16px}
+h2{font:700 22px/1.2 var(--sans);letter-spacing:-.02em;margin:0 0 12px}
+.drop{display:grid;place-items:center;text-align:center;min-height:280px;border-radius:18px;padding:22px;background:color-mix(in srgb,var(--blue) 7%,var(--card));border:2px dashed color-mix(in srgb,var(--blue) 35%,transparent);cursor:pointer;transition:background .2s,transform .2s}
+.drop:hover{background:color-mix(in srgb,var(--blue) 11%,var(--card))}
+.drop.over{background:color-mix(in srgb,var(--green) 16%,var(--card));border-color:var(--green)}
+.drop img{max-width:100%;max-height:420px;border-radius:14px;box-shadow:0 10px 30px -12px #0005}
+.drop svg{width:min(250px,70%);height:auto}
+.drop .t{font-weight:700;font-size:20px;margin:10px 0 0;letter-spacing:-.02em}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-.btn{min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--blue);background:var(--paper);color:var(--blue);font:700 16px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.btn.main{background:var(--blue);color:var(--paper)}
-.btn.big{min-height:54px;font-size:18px;padding:0 26px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.ghost{border-color:transparent}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:16px}
-label.f{display:grid;gap:4px;font-weight:700;font-size:14px}
-select,input[type=text],textarea{font:16px/1.4 inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:10px;min-height:44px;width:100%}
+.btn{--k:var(--blue);min-height:44px;padding:0 20px;border-radius:999px;border:0;background:color-mix(in srgb,var(--k) 13%,var(--card));color:var(--k);font:600 16px/1 var(--sans);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,filter .15s}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.main{background:var(--k);color:#fff}
+.btn.main:hover:not(:disabled){filter:brightness(1.08)}
+.btn.big{min-height:52px;font-size:17px;padding:0 28px}
+.btn.wide{flex:1 1 220px}
+.btn.g{--k:var(--green)}.btn.o{--k:var(--orange)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 60%,transparent);outline-offset:2px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin-top:18px}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--soft)}
+label.f b{color:var(--blue)}
+select,input[type=text],textarea{font:16px/1.4 var(--sans);color:var(--ink);background:var(--fill);border:0;border-radius:12px;padding:11px 12px;min-height:44px;width:100%}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(135deg,var(--soft) 50%,transparent 50%);background-position:calc(100% - 18px) 19px,calc(100% - 13px) 19px;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
 input[type=range]{width:100%;accent-color:var(--blue);min-height:44px}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:15px inherit;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--paper);font-weight:700}
-.status{margin-top:14px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--mark) 45%,var(--paper))}
-.status.err{background:var(--badbg);color:var(--bad)}
+.status{margin-top:14px;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,var(--blue) 10%,var(--card));color:var(--blue);font-weight:600}
+.status.err{background:color-mix(in srgb,var(--red) 10%,var(--card));color:var(--red)}
 .status:empty{display:none}
-details{margin-top:20px;border-top:1.5px solid var(--line);padding-top:10px}
-summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+details{border-top:1px solid var(--line);padding:4px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center;list-style:none;color:var(--blue)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(-45deg);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details[open]{padding-bottom:14px}
 .note{color:var(--soft);font-size:14px}
-.saved{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
-.saved li{display:flex;gap:8px;align-items:center}
-.saved button.open{flex:1;text-align:start;min-height:44px;background:none;border:0;border-bottom:1px dashed var(--line);color:var(--ink);font:16px inherit;cursor:pointer;padding:4px 0}
-.saved small{color:var(--soft)}
-.x{width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--soft);font-size:22px;cursor:pointer;flex:none}
-.x:hover{color:var(--red);background:var(--badbg)}
-.meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--soft);font-size:14px;margin-bottom:6px}
-.title-in{font:400 30px/1.1 "Patrick Hand",cursive;border:0;border-bottom:1.5px dashed transparent;border-radius:0;padding:2px 0;background:transparent;min-height:0}
-.title-in:focus{border-bottom-color:var(--blue);outline:0}
-.vh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:0 14px;font-weight:700;font-size:13px;color:var(--soft);padding:4px 0}
+.ex{color:var(--ink);font-weight:600}
+.saved{list-style:none;padding:0;margin:0;display:grid}
+.saved li{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line)}
+.saved li:first-child{border-top:0}
+.saved .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.saved button.open{flex:1;text-align:start;min-height:52px;background:none;border:0;color:var(--ink);font:600 16px var(--sans);cursor:pointer;padding:6px 0}
+.saved small{display:block;color:var(--soft);font-weight:400;font-size:13px}
+.x{width:36px;height:36px;border:0;border-radius:50%;background:var(--fill);color:var(--soft);font-size:18px;line-height:1;cursor:pointer;flex:none}
+.x:hover{color:#fff;background:var(--red)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--fill);color:var(--soft)}
+.chip.b{background:color-mix(in srgb,var(--blue) 12%,var(--card));color:var(--blue)}
+.title-in{font:800 clamp(26px,5vw,34px)/1.1 var(--sans);letter-spacing:-.03em;border:0;border-radius:10px;padding:2px 6px;margin-left:-6px;background:transparent;min-height:0}
+.title-in:focus{background:var(--fill);outline:0}
+.vh{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 36px;gap:0 12px;font-weight:600;font-size:13px;color:var(--soft);padding:0 0 6px;border-bottom:1px solid var(--line)}
 .vlist{list-style:none;margin:0;padding:0;counter-reset:n}
-.vlist li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:0 14px;align-items:start;padding:4px 0;position:relative;counter-increment:n}
-.vlist li::before{content:counter(n);position:absolute;left:-44px;width:28px;text-align:right;top:10px;color:var(--red);font:400 18px "Patrick Hand",cursive}
-.vlist input{font:400 22px/1.2 "Patrick Hand",cursive;border:0;background:transparent;padding:6px 0;min-height:40px;border-radius:0;border-bottom:1.5px dashed transparent}
-.vlist input:focus{outline:0;border-bottom-color:var(--blue)}
-.vlist .tr{color:var(--blue)}
-.vlist .ctx{grid-column:1/3;font-size:13px;color:var(--soft);font-style:italic;margin:-4px 0 2px}
+.vlist li{--c:var(--c0);display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 36px;gap:0 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);counter-increment:n}
+.vlist li:nth-child(6n+2){--c:var(--c1)}.vlist li:nth-child(6n+3){--c:var(--c2)}.vlist li:nth-child(6n+4){--c:var(--c3)}.vlist li:nth-child(6n+5){--c:var(--c4)}.vlist li:nth-child(6n+6){--c:var(--c5)}
+.vlist li::before{content:counter(n);width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;font:700 13px/28px var(--sans);text-align:center;align-self:start;margin-top:7px}
+.vlist input{font:600 17px/1.3 var(--sans);border:0;background:transparent;padding:8px;margin-left:-8px;min-height:42px;border-radius:10px}
+.vlist input:focus{outline:0;background:var(--fill)}
+.vlist .tr{color:var(--c);font-weight:500}
+.vlist .ctx{grid-column:2/4;font-size:13px;color:var(--soft);margin:-4px 0 2px}
 .vlist .ctx:empty{display:none}
-.vlist li .x{margin-top:2px}
-mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:3px}
+mark{background:color-mix(in srgb,var(--yellow) 45%,transparent);color:inherit;padding:0 3px;border-radius:4px}
 .empty{padding:30px 0;color:var(--soft);text-align:center}
-.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 18px}
-.bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
-.card{border:2px solid var(--line);border-radius:16px;background:var(--paper);padding:clamp(18px,4vw,34px);text-align:center;box-shadow:0 14px 30px -22px #0b1a4d88}
-.card .dir{color:var(--soft);font-size:14px}
-.card .q{font:400 clamp(34px,7vw,52px)/1.1 "Patrick Hand",cursive;margin:8px 0 6px;overflow-wrap:anywhere}
-.card .hint{min-height:24px;font-size:15px;color:var(--soft);font-style:italic;margin-bottom:12px}
-.card form{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.card form input{flex:1 1 220px;max-width:420px;font:400 24px "Patrick Hand",cursive;text-align:center}
-.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:6px}
-.choices button{min-height:56px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:400 22px/1.15 "Patrick Hand",cursive;cursor:pointer;padding:8px 12px}
-.choices button:hover:not(:disabled){border-color:var(--blue)}
-.choices button.ok,.fb.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
-.choices button.bad,.fb.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
-.fb{margin-top:14px;padding:12px;border-radius:12px;border:2px solid;font-weight:700}
-.fb .ans{font:400 26px "Patrick Hand",cursive;display:block}
-.flip{min-height:150px;display:grid;place-items:center}
-.flip .a{font:400 clamp(28px,6vw,42px)/1.1 "Patrick Hand",cursive;color:var(--blue)}
-.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:center;margin-bottom:18px}
-.score .big{font:400 clamp(56px,12vw,88px)/1 "Patrick Hand",cursive;color:var(--blue)}
-.score .grade{display:inline-grid;place-items:center;width:72px;height:72px;border:3px solid var(--red);border-radius:50%;color:var(--red);font:400 40px/1 "Patrick Hand",cursive;transform:rotate(-8deg)}
+.top{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;font-weight:600}
+.bar{height:8px;border-radius:4px;background:var(--fill);overflow:hidden;margin:8px 0 16px}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--blue);transition:width .35s}
+.card{text-align:center}
+.card .dir{color:var(--soft);font-size:15px;font-weight:500}
+.card .q{font:800 clamp(34px,7vw,50px)/1.1 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;letter-spacing:-.03em;margin:8px 0 6px;overflow-wrap:anywhere}
+.card .hint{min-height:28px;font-size:15px;color:var(--soft);margin-bottom:14px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;text-align:start}
+.choices button{--c:var(--c0);display:flex;align-items:center;gap:12px;min-height:64px;border:0;border-radius:16px;background:color-mix(in srgb,var(--c) 11%,var(--card));color:var(--ink);font:600 18px/1.25 var(--sans);cursor:pointer;padding:12px 14px;text-align:start;transition:transform .15s,background .2s}
+.choices button:nth-child(2){--c:var(--c1)}.choices button:nth-child(3){--c:var(--c2)}.choices button:nth-child(4){--c:var(--c3)}
+.choices button:hover:not(:disabled){background:color-mix(in srgb,var(--c) 20%,var(--card))}
+.choices button:active:not(:disabled){transform:scale(.98)}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font:700 14px/30px var(--sans);text-align:center}
+.choices button:disabled{cursor:default;opacity:.45}
+.choices button.ok,.choices button.bad{opacity:1;color:#fff}
+.choices button.ok{background:var(--green);animation:pop .35s}
+.choices button.bad{background:var(--red)}
+.choices button.ok .num,.choices button.bad .num{background:#fff3;}
+@keyframes pop{50%{transform:scale(1.04)}}
+.fb{margin-top:16px;padding:14px;border-radius:16px;font-weight:600}
+.fb.ok{background:color-mix(in srgb,var(--green) 13%,var(--card));color:var(--green)}
+.fb.bad{background:color-mix(in srgb,var(--red) 10%,var(--card));color:var(--red)}
+.fb .ans{display:block;font-size:22px;color:var(--ink);margin-top:2px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 26px;align-items:center}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .in b{font:800 40px/1 var(--sans);letter-spacing:-.03em}
+.ring .in span{font-size:13px;color:var(--soft);font-weight:600}
+.score h2{font-size:26px;margin:0 0 4px}
+.grade{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-weight:600}
+.grade i{font-style:normal;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;color:#fff;font-weight:800;font-size:19px}
 .res{list-style:none;padding:0;margin:0}
-.res li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px;padding:6px 0;border-bottom:1px solid var(--line);font:400 20px/1.25 "Patrick Hand",cursive}
-.res .you{grid-column:1/3;font:14px "Atkinson Hyperlegible",sans-serif;color:var(--bad)}
-.spk{border:0;background:none;color:var(--blue);cursor:pointer;width:44px;height:44px;border-radius:50%;vertical-align:middle}
-.spk:hover{background:var(--line)}
+.res li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--line);font-weight:600}
+.res li:last-child{border-bottom:0}
+.res .tr{color:var(--blue)}
+.res .you{grid-column:1/3;font-size:13px;font-weight:500;color:var(--red)}
+.spk{border:0;background:color-mix(in srgb,var(--blue) 12%,var(--card));color:var(--blue);cursor:pointer;width:36px;height:36px;border-radius:50%;vertical-align:middle;margin-left:6px}
 .dots::after{content:"";animation:d 1.2s steps(4) infinite}
 @keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-@media(prefers-reduced-motion:reduce){.dots::after{animation:none;content:"…"}.bar i{transition:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.dots::after{content:"…"}}
 @media(max-width:600px){
-.page{padding:18px 14px 24px 46px}
-.vh,.vlist li{grid-template-columns:minmax(0,1fr) 40px}
-.vh span:nth-child(2){display:none}
-.vlist li .tr{grid-column:1;grid-row:2}
-.vlist li .x{grid-column:2;grid-row:1/3}
-.vlist .ctx{grid-column:1}
-.vlist li::before{left:-38px}
-nav button{padding:0 8px;font-size:14px}
-.score{grid-template-columns:1fr}
+.vh{display:none}
+.vlist li{grid-template-columns:30px minmax(0,1fr) 36px}
+.vlist li .tr{grid-column:2;grid-row:2;margin-top:-10px}
+.vlist li .x{grid-column:3;grid-row:1/3}
+.vlist .ctx{grid-column:2}
+nav button{font-size:14px}
+.score{grid-template-columns:1fr;justify-items:center;text-align:center}
+.icon{width:50px;height:50px;border-radius:12px}.icon svg{width:32px;height:32px}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <h1>Vokabeltrainer</h1>
-  <p>Buchseite fotografieren, die wichtigsten Vokabeln herausziehen lassen, dann abfragen.</p>
+  <div class="icon" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="6" y="5" width="22" height="28" rx="4" fill="#fff"/><rect x="11" y="11" width="12" height="3.2" rx="1.6" fill="#ffcc00"/><rect x="11" y="17" width="9" height="3.2" rx="1.6" fill="#ff2d55"/><rect x="11" y="23" width="11" height="3.2" rx="1.6" fill="#34c759"/><circle cx="29" cy="29" r="8" fill="#ff9500" stroke="#007aff" stroke-width="2.5"/><path d="M25.5 29l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div><h1>Vokabeltrainer</h1><p>Buchseite fotografieren, Vokabeln lernen.</p></div>
 </header>
 <nav role="tablist">
-  <button role="tab" id="t-foto" aria-selected="true">1 · Foto</button>
-  <button role="tab" id="t-liste" aria-selected="false" disabled>2 · Vokabeln</button>
-  <button role="tab" id="t-test" aria-selected="false" disabled>3 · Test</button>
+  <button role="tab" id="t-foto" aria-selected="true">Foto</button>
+  <button role="tab" id="t-liste" aria-selected="false" disabled>Vokabeln</button>
+  <button role="tab" id="t-test" aria-selected="false" disabled>Test</button>
 </nav>
 <main class="page">
 
-<section id="v-foto">
+<section id="v-foto"><div class="box">
   <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
   <input type="file" id="fileLib" accept="image/*" hidden>
   <div class="drop" id="drop" tabindex="0" role="button" aria-label="Foto einer Buchseite auswählen">
     <div id="dropInner">
-      <svg viewBox="0 0 240 150" aria-hidden="true">
-        <path d="M20 30 Q70 18 118 32 V136 Q70 122 20 134 Z" fill="var(--paper)" stroke="var(--blue)" stroke-width="3"/>
-        <path d="M220 30 Q170 18 122 32 V136 Q170 122 220 134 Z" fill="var(--paper)" stroke="var(--blue)" stroke-width="3"/>
-        <g stroke="var(--line)" stroke-width="3" stroke-linecap="round"><path d="M34 50h70M34 64h62M34 78h70M34 92h54M34 106h66M136 50h70M136 64h58M136 78h70M136 92h64M136 106h50"/></g>
-        <rect x="140" y="74" width="46" height="12" rx="3" fill="var(--mark)" opacity=".85"/>
-        <rect x="40" y="88" width="40" height="12" rx="3" fill="var(--mark)" opacity=".85"/>
-        <circle cx="196" cy="34" r="20" fill="var(--blue)"/><circle cx="196" cy="34" r="9" fill="none" stroke="var(--paper)" stroke-width="3"/>
+      <svg viewBox="0 0 250 160" aria-hidden="true">
+        <rect x="40" y="22" width="150" height="122" rx="16" fill="var(--card)" transform="rotate(-6 115 83)" style="filter:drop-shadow(0 6px 10px #0000001a)"/>
+        <rect x="58" y="14" width="150" height="122" rx="16" fill="var(--card)" style="filter:drop-shadow(0 8px 14px #00000022)"/>
+        <g stroke-linecap="round" stroke-width="9"><path d="M80 42h54" stroke="var(--yellow)"/><path d="M146 42h40" stroke="var(--line)"/><path d="M80 64h30" stroke="var(--line)"/><path d="M122 64h56" stroke="var(--pink)"/><path d="M80 86h70" stroke="var(--line)"/><path d="M80 108h44" stroke="var(--green)"/><path d="M136 108h46" stroke="var(--line)"/><path d="M160 86h24" stroke="var(--teal)"/></g>
+        <circle cx="206" cy="128" r="26" fill="var(--blue)"/><rect x="193" y="119" width="26" height="19" rx="4" fill="none" stroke="#fff" stroke-width="3"/><circle cx="206" cy="128.5" r="5" fill="none" stroke="#fff" stroke-width="3"/><path d="M200 119l3-4h6l3 4" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round"/>
       </svg>
-      <p class="hand" style="font-size:24px;margin:6px 0 0">Foto der Buchseite hier ablegen</p>
-      <p class="note" style="margin:0">oder einen der Knöpfe unten benutzen</p>
+      <p class="t">Foto der Buchseite hier ablegen</p>
+      <p class="note" style="margin:2px 0 0">oder unten ein Foto aufnehmen</p>
     </div>
   </div>
   <div class="row">
-    <button class="btn" id="bCam">Foto aufnehmen</button>
-    <button class="btn" id="bLib">Bild auswählen</button>
+    <button class="btn g wide" id="bCam">Foto aufnehmen</button>
+    <button class="btn o wide" id="bLib">Bild auswählen</button>
   </div>
   <div class="opts">
-    <label class="f">Anzahl Vokabeln: <span id="nOut">30</span><input type="range" id="n" min="5" max="30" step="1" value="30"></label>
+    <label class="f"><span>Anzahl Vokabeln: <b id="nOut">30</b></span><input type="range" id="n" min="5" max="30" step="1" value="30"></label>
     <label class="f">Niveau
       <select id="lvl"><option value="Anfänger (Klasse 5–6, A1–A2)">Anfänger (A1–A2)</option><option value="Mittelstufe (Klasse 7–9, B1)" selected>Mittelstufe (B1)</option><option value="Fortgeschritten (Oberstufe, B2–C1)">Fortgeschritten (B2–C1)</option></select></label>
     <label class="f">Übersetzen ins
       <select id="tgt"><option value="en">Englische</option><option value="th">Thailändische</option></select></label>
   </div>
-  <div class="row"><button class="btn main big" id="go" disabled>Vokabeln herausfiltern</button></div>
+  <div class="row"><button class="btn main big wide" id="go" disabled>Vokabeln herausfiltern</button></div>
   <div class="status" id="st" role="status"></div>
+  </div>
+  <div class="box" style="padding-block:6px">
 
   <details>
     <summary>Statt eines Fotos: Text einfügen</summary>
@@ -171,31 +202,36 @@ nav button{padding:0 8px;font-size:14px}
   </details>
   <details>
     <summary>Liste selbst eintippen</summary>
-    <p class="note">Eine Vokabel pro Zeile, so: <span class="hand" style="font-size:18px">der Hafen = the harbour, the port</span>. Übersetzt wird in die Sprache, die oben bei „Übersetzen ins“ gewählt ist.</p>
+    <p class="note">Eine Vokabel pro Zeile, so: <span class="ex">der Hafen = the harbour, the port</span>. Übersetzt wird in die Sprache, die oben bei „Übersetzen ins“ gewählt ist.</p>
     <textarea id="man" rows="6" placeholder="der Hafen = the harbour, the port&#10;flüstern = to whisper"></textarea>
     <div class="row"><button class="btn" id="goMan">Liste übernehmen</button></div>
   </details>
-  <details id="savedBox" open>
-    <summary>Gespeicherte Listen</summary>
+  </div>
+  <div class="box" id="savedBox">
+    <h2>Gespeicherte Listen</h2>
     <ul class="saved" id="saved"></ul>
-  </details>
+  </div>
 </section>
 
-<section id="v-liste" hidden>
+<section id="v-liste" hidden><div class="box">
   <input class="title-in" id="lTitle" aria-label="Titel der Liste">
   <div class="meta" id="lMeta"></div>
-  <div class="vh"><span id="hA">Deutsch</span><span id="hB">Englisch</span><span></span></div>
+  <div class="vh"><span></span><span id="hA">Deutsch</span><span id="hB">Englisch</span><span></span></div>
   <ol class="vlist" id="vl"></ol>
   <div class="row"><button class="btn ghost" id="add">+ Vokabel hinzufügen</button></div>
-  <p class="note" style="margin-top:18px">Im Test siehst du das deutsche Wort und wählst die richtige Übersetzung aus vier Vorschlägen.</p>
-  <div class="row"><button class="btn main big" id="start">Test starten</button><span class="note" id="cnt"></span></div>
+  </div>
+  <div class="box">
+    <h2>Bereit für den Test?</h2>
+    <p class="note" style="margin:0">Du siehst das deutsche Wort und wählst die richtige Übersetzung aus vier bunten Vorschlägen.</p>
+    <div class="row"><button class="btn main big wide" id="start">Test starten</button><span class="note" id="cnt"></span></div>
+  </div>
 </section>
 
 <section id="v-test" hidden>
-  <div id="quiz"></div>
+  <div id="quiz" class="box"></div>
 </section>
 </main>
-<p class="note" style="margin-top:14px">Die Vokabeln liest Claude aus dem Foto einer deutschen Buchseite und übersetzt sie ins Englische oder Thailändische. Bitte kurz über die Liste schauen – Lesefehler und Übersetzungen kann man direkt im Heft korrigieren. Listen werden nur in diesem Browser gespeichert.</p>
+<p class="note" style="margin:4px 4px 0">Die Vokabeln liest Claude aus dem Foto einer deutschen Buchseite und übersetzt sie ins Englische oder Thailändische. Bitte kurz über die Liste schauen – Lesefehler und Übersetzungen kann man direkt in der Liste korrigieren. Listen werden nur in diesem Browser gespeichert.</p>
 </div>
 
 <script>
@@ -290,11 +326,11 @@ function newList(o){const l={id:Date.now().toString(36),created:new Date().toLoc
   store.lists.unshift(l);store.lists=store.lists.slice(0,20);store.cur=l.id;save()}
 
 function renderSaved(){const ul=$('#saved');$('#savedBox').hidden=!store.lists.length;
-  ul.innerHTML=store.lists.map(l=>`<li><button class="open" data-id="${esc(l.id)}">${esc(l.title)} <small>· ${l.words.length} Vokabeln · ${esc(l.lang)} · ${esc(l.created)}</small></button><button class="x" data-del="${esc(l.id)}" aria-label="Liste löschen">×</button></li>`).join('')}
+  ul.innerHTML=store.lists.map((l,i)=>`<li><span class="dot" style="background:var(--c${i%6})"></span><button class="open" data-id="${esc(l.id)}">${esc(l.title)} <small>${l.words.length} Vokabeln · ${esc(l.lang)} → ${esc(l.target)} · ${esc(l.created)}</small></button><button class="x" data-del="${esc(l.id)}" aria-label="Liste löschen">×</button></li>`).join('')}
 $('#saved').onclick=e=>{const o=e.target.closest('[data-id]'),d=e.target.closest('[data-del]');
   if(o){store.cur=o.dataset.id;save();show('liste')}
   if(d){if(d.dataset.sure){store.lists=store.lists.filter(l=>l.id!==d.dataset.del);if(store.cur===d.dataset.del)store.cur=null;save();show('foto')}
-    else{d.dataset.sure=1;d.textContent='Löschen?';d.style.width='auto';d.style.borderRadius='20px';d.style.padding='0 10px';d.style.color='var(--bad)'}}};
+    else{d.dataset.sure=1;d.textContent='Löschen?';d.style.width='auto';d.style.borderRadius='18px';d.style.padding='0 12px';d.style.fontSize='14px';d.style.color='#fff';d.style.background='var(--red)'}}};
 
 /* ---------- Liste ---------- */
 function hl(ctx,term){let h=esc(ctx);const core=term.replace(/^(to|the|a|an|der|die|das|le|la|les|l'|el|los|las|il|lo|un|une)\s+/i,'').trim();
@@ -302,7 +338,7 @@ function hl(ctx,term){let h=esc(ctx);const core=term.replace(/^(to|the|a|an|der|
   return h.replace(new RegExp('(\\p{L}*'+stem+'\\p{L}*)','iu'),'<mark>$1</mark>')}
 function renderList(){const l=cur();if(!l)return;
   $('#lTitle').value=l.title;$('#hA').textContent=l.lang;$('#hB').textContent=l.target;
-  $('#lMeta').textContent=`${l.lang} → ${l.target} · ${l.created}`;
+  $('#lMeta').innerHTML=`<span class="chip b">${esc(l.lang)} → ${esc(l.target)}</span><span class="chip">${l.words.length} Vokabeln</span><span class="chip">${esc(l.created)}</span>`;
   $('#vl').innerHTML=l.words.length?l.words.map((w,i)=>`<li data-i="${i}"><input value="${esc(w.a)}" data-k="a" aria-label="Vokabel ${i+1}" lang="${esc(l.code)}"><input class="tr" value="${esc(w.b)}" data-k="b" aria-label="Übersetzung ${i+1}" lang="${esc(l.tcode||'')}"><button class="x" data-rm="${i}" aria-label="Vokabel entfernen">×</button><div class="ctx">${w.c?'„'+hl(w.c,w.a)+'“':''}</div></li>`).join(''):'<p class="empty">Noch keine Vokabeln. Füge welche hinzu.</p>';
   $('#cnt').textContent=l.words.length+' Vokabeln';$('#start').disabled=!l.words.length;$('#t-test').disabled=!l.words.length}
 $('#lTitle').oninput=e=>{cur().title=e.target.value;save()};
@@ -325,11 +361,11 @@ function renderQ(){const l=cur(),z=quiz,it=z.items[z.i],box=$('#quiz');
   if(!it)return renderEnd();
   const pool=shuffle(l.words.filter(w=>w!==it.w&&w.b.trim()&&norm(w.b)!==norm(it.ans)).map(w=>w.b));
   const opts=shuffle([it.ans,...[...new Set(pool)].slice(0,3)]);
-  box.innerHTML=`<div class="meta"><span>Frage ${z.i+1} von ${z.items.length}</span><span>${z.res.filter(r=>r.ok).length} richtig</span></div>
+  box.innerHTML=`<div class="top"><span>Frage ${z.i+1} von ${z.items.length}</span><span style="color:var(--green)">${z.res.filter(r=>r.ok).length} richtig</span></div>
   <div class="bar"><i style="width:${z.i/z.items.length*100}%"></i></div>
-  <div class="card"><div class="dir">Wie heißt das auf ${esc(l.target)}?</div><div class="q hand">${esc(it.q)}</div>
-  <div class="hint" id="hint">${it.w.c?`<button class="btn ghost" id="hb" style="min-height:36px;font-size:14px">Satz aus dem Text zeigen</button>`:''}</div>
-  <div class="choices" lang="${esc(l.tcode||'')}">${opts.map((o,k)=>`<button data-k="${k}"><span class="note" style="font:13px sans-serif;display:block">${k+1}</span>${esc(o)}</button>`).join('')}</div>
+  <div class="card"><div class="dir">Wie heißt das auf ${esc(l.target)}?</div><div class="q">${esc(it.q)}</div>
+  <div class="hint" id="hint">${it.w.c?`<button class="btn" id="hb" style="min-height:34px;font-size:14px;padding:0 14px">Satz aus dem Text zeigen</button>`:''}</div>
+  <div class="choices" lang="${esc(l.tcode||'')}">${opts.map((o,k)=>`<button data-k="${k}"><span class="num">${k+1}</span><span>${esc(o)}</span></button>`).join('')}</div>
   <div id="fb"></div></div>`;
   const hb=$('#hb');if(hb)hb.onclick=()=>{$('#hint').innerHTML='„'+hl(it.w.c,it.w.a)+'“'};
   box.querySelector('.choices').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
@@ -350,11 +386,14 @@ document.addEventListener('keydown',e=>{if($('#v-test').hidden||e.target.matches
 
 function grade(p){return p>=.92?'1':p>=.81?'2':p>=.67?'3':p>=.5?'4':p>=.3?'5':'6'}
 function renderEnd(){const z=quiz,n=z.res.length,k=z.res.filter(r=>r.ok).length,p=n?k/n:0,wrong=z.res.filter(r=>!r.ok);
-  $('#quiz').innerHTML=`<div class="bar"><i style="width:100%"></i></div>
-  <div class="score"><div class="big">${k} / ${n}</div><div><span class="grade" title="ungefähre Schulnote">${grade(p)}</span>
-  <p style="margin:8px 0 0">${Math.round(p*100)} % richtig. ${p===1?'Perfekt – alles gewusst!':p>=.8?'Sehr gut, nur noch wenige Lücken.':p>=.5?'Schon ordentlich – wiederhole die falschen.':'Übe die Liste noch einmal, dann klappt es.'}</p><p class="note" style="margin:2px 0 0">Note ist nur ein ungefährer Richtwert.</p></div></div>
-  <div class="row">${wrong.length?`<button class="btn main big" id="rep">${wrong.length} falsche wiederholen</button>`:''}<button class="btn" id="again">Ganzen Test neu</button><button class="btn ghost" id="back">Zur Liste</button></div>
-  ${wrong.length?`<h2 style="margin-top:22px">Das solltest du noch üben</h2><ul class="res">${wrong.map(r=>`<li><span>${esc(r.it.w.a)}</span><span style="color:var(--blue)">${esc(r.it.w.b)}</span>${r.given?`<span class="you">Deine Antwort: ${esc(r.given)}</span>`:''}</li>`).join('')}</ul>`:''}`;
+  const col=p>=.8?'var(--green)':p>=.5?'var(--orange)':'var(--red)',C=2*Math.PI*64;
+  $('#quiz').innerHTML=`<div class="score"><div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" stroke="var(--fill)" stroke-width="14"/><circle id="arc" cx="75" cy="75" r="64" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset 1s ease-out"/></svg><div class="in"><b>${k}/${n}</b><span>${Math.round(p*100)} %</span></div></div>
+  <div><h2>${p===1?'Perfekt – alles gewusst!':p>=.8?'Sehr gut gemacht!':p>=.5?'Schon ordentlich!':'Weiter üben – das wird!'}</h2>
+  <p style="margin:0" class="note">${p===1?'Du kannst alle Vokabeln dieser Seite.':p>=.5?'Wiederhole die falschen, dann sitzen sie.':'Übe die Liste noch einmal, dann klappt es.'}</p>
+  <div class="grade"><i style="background:${col}">${grade(p)}</i><span class="note">ungefähre Schulnote</span></div></div></div>
+  <div class="row">${wrong.length?`<button class="btn main big wide" id="rep">${wrong.length} falsche wiederholen</button>`:''}<button class="btn" id="again">Ganzen Test neu</button><button class="btn ghost" id="back">Zur Liste</button></div>
+  ${wrong.length?`<h2 style="margin-top:26px">Das solltest du noch üben</h2><ul class="res">${wrong.map(r=>`<li><span>${esc(r.it.w.a)}</span><span class="tr">${esc(r.it.w.b)}</span>${r.given?`<span class="you">Deine Antwort: ${esc(r.given)}</span>`:''}</li>`).join('')}</ul>`:''}`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=$('#arc');if(a)a.style.strokeDashoffset=C*(1-p)}));
   const rp=$('#rep');if(rp)rp.onclick=()=>startQuiz(wrong.map(r=>r.it.w));
   $('#again').onclick=()=>startQuiz();$('#back').onclick=()=>show('liste')}
 
