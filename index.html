@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vokabeltrainer</title>
-<meta name="claude:search" content="Ein Vokabeltrainer: Man fotografiert eine Buchseite, und Claude sucht daraus bis zu 30 wichtige Vokabeln mit Übersetzung heraus. Danach fragt die Seite die Wörter ab, zum Eintippen, als Auswahl oder als Karteikarten, und zeigt am Ende Punkte und eine ungefähre Schulnote. Gestaltet wie ein liniertes Vokabelheft mit rotem Rand und Textmarker-Gelb.">
+<meta name="claude:search" content="Ein Vokabeltrainer: Man fotografiert eine deutsche Buchseite, und Claude sucht daraus bis zu 30 wichtige Vokabeln mit zwei bis drei Übersetzungen ins Englische oder Thailändische heraus. Im Test sieht man das deutsche Wort und wählt die richtige Übersetzung aus vier Vorschlägen; am Ende gibt es Punkte und eine ungefähre Schulnote. Gestaltet wie ein liniertes Vokabelheft mit rotem Rand und Textmarker-Gelb.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
@@ -159,7 +159,7 @@ nav button{padding:0 8px;font-size:14px}
     <label class="f">Niveau
       <select id="lvl"><option value="Anfänger (Klasse 5–6, A1–A2)">Anfänger (A1–A2)</option><option value="Mittelstufe (Klasse 7–9, B1)" selected>Mittelstufe (B1)</option><option value="Fortgeschritten (Oberstufe, B2–C1)">Fortgeschritten (B2–C1)</option></select></label>
     <label class="f">Übersetzen ins
-      <select id="tgt"><option>Deutsche</option><option>Englische</option><option>Französische</option><option>Spanische</option><option>Italienische</option><option>Lateinische</option></select></label>
+      <select id="tgt"><option value="en">Englische</option><option value="th">Thailändische</option></select></label>
   </div>
   <div class="row"><button class="btn main big" id="go" disabled>Vokabeln herausfiltern</button></div>
   <div class="status" id="st" role="status"></div>
@@ -171,8 +171,8 @@ nav button{padding:0 8px;font-size:14px}
   </details>
   <details>
     <summary>Liste selbst eintippen</summary>
-    <p class="note">Eine Vokabel pro Zeile, so: <span class="hand" style="font-size:18px">the harbour = der Hafen</span></p>
-    <textarea id="man" rows="6" placeholder="the harbour = der Hafen&#10;to whisper = flüstern"></textarea>
+    <p class="note">Eine Vokabel pro Zeile, so: <span class="hand" style="font-size:18px">der Hafen = the harbour, the port</span>. Übersetzt wird in die Sprache, die oben bei „Übersetzen ins“ gewählt ist.</p>
+    <textarea id="man" rows="6" placeholder="der Hafen = the harbour, the port&#10;flüstern = to whisper"></textarea>
     <div class="row"><button class="btn" id="goMan">Liste übernehmen</button></div>
   </details>
   <details id="savedBox" open>
@@ -184,16 +184,10 @@ nav button{padding:0 8px;font-size:14px}
 <section id="v-liste" hidden>
   <input class="title-in" id="lTitle" aria-label="Titel der Liste">
   <div class="meta" id="lMeta"></div>
-  <div class="vh"><span id="hA">Fremdsprache</span><span id="hB">Deutsch</span><span></span></div>
+  <div class="vh"><span id="hA">Deutsch</span><span id="hB">Englisch</span><span></span></div>
   <ol class="vlist" id="vl"></ol>
   <div class="row"><button class="btn ghost" id="add">+ Vokabel hinzufügen</button></div>
-  <h2 style="margin-top:22px">Test einstellen</h2>
-  <div class="opts" style="margin-top:4px">
-    <div class="f">Abfrageart<div class="seg" id="mode">
-      <button data-v="type" aria-pressed="true">Eintippen</button><button data-v="mc" aria-pressed="false">Auswahl</button><button data-v="card" aria-pressed="false">Karteikarten</button></div></div>
-    <div class="f">Richtung<div class="seg" id="dir">
-      <button data-v="ab" aria-pressed="true" id="dAB">→ Deutsch</button><button data-v="ba" aria-pressed="false" id="dBA">Deutsch →</button><button data-v="mix" aria-pressed="false">Gemischt</button></div></div>
-  </div>
+  <p class="note" style="margin-top:18px">Im Test siehst du das deutsche Wort und wählst die richtige Übersetzung aus vier Vorschlägen.</p>
   <div class="row"><button class="btn main big" id="start">Test starten</button><span class="note" id="cnt"></span></div>
 </section>
 
@@ -201,7 +195,7 @@ nav button{padding:0 8px;font-size:14px}
   <div id="quiz"></div>
 </section>
 </main>
-<p class="note" style="margin-top:14px">Die Vokabeln liest Claude aus dem Foto. Bitte kurz über die Liste schauen – Lesefehler und Übersetzungen kann man direkt im Heft korrigieren. Listen werden nur in diesem Browser gespeichert.</p>
+<p class="note" style="margin-top:14px">Die Vokabeln liest Claude aus dem Foto einer deutschen Buchseite und übersetzt sie ins Englische oder Thailändische. Bitte kurz über die Liste schauen – Lesefehler und Übersetzungen kann man direkt im Heft korrigieren. Listen werden nur in diesem Browser gespeichert.</p>
 </div>
 
 <script>
@@ -214,7 +208,7 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.lists))s
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
 const cur=()=>store.lists.find(l=>l.id===store.cur);
 let sample=null,canImg=false,imgBlob=null,busy=false;
-let mode='type',dir='ab',quiz=null;
+let quiz=null;
 
 /* ---------- Navigation ---------- */
 const views=['foto','liste','test'];
@@ -254,17 +248,17 @@ function shrink(f,max){return new Promise((res,rej)=>{const im=new Image(),u=URL
   im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 $('#n').oninput=e=>$('#nOut').textContent=e.target.value;
 
-function prompt(src){const n=$('#n').value,lvl=$('#lvl').value,tgt=$('#tgt').value;
-  return `Du hilfst einem Schüler beim Vokabellernen. ${src==='img'?'Im Bild ist eine fotografierte Buchseite. Lies den Text darauf genau.':'Hier ist ein Text aus einem Buch:\n"""\n'+$('#txt').value.slice(0,12000)+'\n"""'}
+const TG={en:{name:'Englisch',code:'en-GB',rule:'Englische Verben mit "to" (to whisper), Nomen mit "the" nur wenn sinnvoll, sonst ohne Artikel.'},
+  th:{name:'Thai',code:'th-TH',rule:'Thai in Thai-Schrift, dahinter in Klammern die Umschrift in lateinischen Buchstaben, z. B. ท่าเรือ (tha ruea).'}};
+function prompt(src){const n=$('#n').value,lvl=$('#lvl').value,T=TG[$('#tgt').value];
+  return `Du hilfst einem Lernenden beim Vokabellernen. ${src==='img'?'Im Bild ist eine fotografierte Buchseite auf Deutsch. Lies den Text darauf genau.':'Hier ist ein deutscher Text aus einem Buch:\n"""\n'+$('#txt').value.slice(0,12000)+'\n"""'}
 Aufgabe:
-1. Erkenne die Sprache des Textes.
-2. Wähle die höchstens ${n} relevantesten Vokabeln für einen Lernenden auf dem Niveau „${lvl}“: Wörter und feste Wendungen, die für das Verständnis des Textes wichtig und lernenswert sind. Keine Eigennamen, keine Zahlen, keine ganz einfachen Wörter (Artikel, Pronomen, Hilfsverben, sehr häufige Grundwörter), keine Wiederholungen. Reihenfolge wie im Text.
-3. Gib jede Vokabel in der Grundform an (Verben im Infinitiv, englische Verben mit "to", Nomen im Singular mit Artikel, wenn die Sprache Artikel hat).
-4. Übersetze jede Vokabel ins ${tgt} – zuerst die Bedeutung, die im Text gemeint ist; höchstens zwei weitere übliche Bedeutungen, mit Komma getrennt. Nomen mit Artikel.
-5. Gib den kurzen Ausschnitt aus dem Text an (höchstens 10 Wörter), in dem das Wort vorkommt, wörtlich wie im Text.
-Wenn der Text schon auf ${tgt.replace(/e$/,'')} ist, übersetze trotzdem in die Zielsprache Englisch.
+1. Wähle die höchstens ${n} relevantesten deutschen Vokabeln für einen Lernenden auf dem Niveau „${lvl}“: Wörter und feste Wendungen, die für das Verständnis des Textes wichtig und lernenswert sind. Keine Eigennamen, keine Zahlen, keine ganz einfachen Wörter (Artikel, Pronomen, Hilfsverben, sehr häufige Grundwörter), keine Wiederholungen. Reihenfolge wie im Text.
+2. Gib jede Vokabel in der deutschen Grundform an: Verben im Infinitiv, Nomen im Singular mit Artikel (der/die/das), Adjektive in der Grundform.
+3. Übersetze jede Vokabel ins ${T.name}: zuerst die Bedeutung, die im Text gemeint ist, dann – wenn es sie gibt – ein bis zwei weitere übliche Übersetzungen, alles mit Komma getrennt (also meist 2 bis 3 Übersetzungen). ${T.rule}
+4. Gib den kurzen Ausschnitt aus dem Text an (höchstens 10 Wörter), in dem das Wort vorkommt, wörtlich wie im Text.
 Antworte NUR mit JSON, ohne Erklärung, genau in dieser Form:
-{"language":"Name der Textsprache auf Deutsch, z. B. Englisch","lang":"BCP-47-Code, z. B. en-GB","target":"Name der Zielsprache auf Deutsch","title":"kurzer Titel für die Liste (Thema der Seite, max. 5 Wörter)","words":[{"term":"…","translation":"…","context":"…"}]}
+{"title":"kurzer deutscher Titel für die Liste (Thema der Seite, max. 5 Wörter)","words":[{"term":"deutsche Vokabel","translation":"Übersetzungen ins ${T.name}","context":"Ausschnitt aus dem Text"}]}
 Wenn im Bild kein lesbarer Text ist, antworte {"error":"kurze Begründung auf Deutsch"}.`}
 
 async function analyse(src){if(busy||!sample)return;busy=true;upd();
@@ -279,7 +273,7 @@ async function analyse(src){if(busy||!sample)return;busy=true;upd();
     const words=(d.words||[]).filter(w=>w&&w.term&&w.translation).slice(0,30)
       .map(w=>({a:String(w.term).trim(),b:String(w.translation).trim(),c:String(w.context||'').trim()}));
     if(!words.length)throw{message:'Auf der Seite wurden keine passenden Vokabeln gefunden.'};
-    newList({title:d.title||'Neue Liste',lang:d.language||'Fremdsprache',code:d.lang||'',target:d.target||'Deutsch',words});
+    newList({title:d.title||'Neue Liste',...pair(),words});
     status('');show('liste')}
   catch(e){const m=e&&e.code==='not_granted'?'Claude darf von dieser Seite aus nicht gefragt werden.':e&&e.code==='rate_limited'?'Gerade zu viele Anfragen. Bitte in einer Minute noch einmal versuchen.':e&&e.message&&!(e instanceof SyntaxError)?esc(e.message):'Die Antwort konnte nicht gelesen werden. Bitte noch einmal versuchen – ein schärferes, gerades Foto hilft.';
     status(m,true)}
@@ -289,8 +283,9 @@ $('#goTxt').onclick=()=>{if($('#txt').value.trim().length<20){status('Bitte etwa
 $('#goMan').onclick=()=>{const words=$('#man').value.split('\n').map(l=>l.split(/\s*(?:=|\t| - | – )\s*/)).filter(p=>p.length>=2&&p[0].trim()&&p[1].trim())
   .map(p=>({a:p[0].trim(),b:p.slice(1).join(', ').trim(),c:''}));
   if(!words.length){status('Keine Zeile im Format „Wort = Übersetzung“ gefunden.',true);return}
-  newList({title:'Eigene Liste',lang:'Fremdsprache',code:'',target:'Deutsch',words});$('#man').value='';status('');show('liste')};
+  newList({title:'Eigene Liste',...pair(),words});$('#man').value='';status('');show('liste')};
 
+const pair=()=>{const T=TG[$('#tgt').value];return{lang:'Deutsch',code:'de-DE',target:T.name,tcode:T.code}};
 function newList(o){const l={id:Date.now().toString(36),created:new Date().toLocaleDateString('de-DE'),...o};
   store.lists.unshift(l);store.lists=store.lists.slice(0,20);store.cur=l.id;save()}
 
@@ -307,67 +302,51 @@ function hl(ctx,term){let h=esc(ctx);const core=term.replace(/^(to|the|a|an|der|
   return h.replace(new RegExp('(\\p{L}*'+stem+'\\p{L}*)','iu'),'<mark>$1</mark>')}
 function renderList(){const l=cur();if(!l)return;
   $('#lTitle').value=l.title;$('#hA').textContent=l.lang;$('#hB').textContent=l.target;
-  $('#dAB').textContent='→ '+l.target;$('#dBA').textContent=l.target+' →';
   $('#lMeta').textContent=`${l.lang} → ${l.target} · ${l.created}`;
-  $('#vl').innerHTML=l.words.length?l.words.map((w,i)=>`<li data-i="${i}"><input value="${esc(w.a)}" data-k="a" aria-label="Vokabel ${i+1}" lang="${esc(l.code)}"><input class="tr" value="${esc(w.b)}" data-k="b" aria-label="Übersetzung ${i+1}"><button class="x" data-rm="${i}" aria-label="Vokabel entfernen">×</button><div class="ctx">${w.c?'„'+hl(w.c,w.a)+'“':''}</div></li>`).join(''):'<p class="empty">Noch keine Vokabeln. Füge welche hinzu.</p>';
+  $('#vl').innerHTML=l.words.length?l.words.map((w,i)=>`<li data-i="${i}"><input value="${esc(w.a)}" data-k="a" aria-label="Vokabel ${i+1}" lang="${esc(l.code)}"><input class="tr" value="${esc(w.b)}" data-k="b" aria-label="Übersetzung ${i+1}" lang="${esc(l.tcode||'')}"><button class="x" data-rm="${i}" aria-label="Vokabel entfernen">×</button><div class="ctx">${w.c?'„'+hl(w.c,w.a)+'“':''}</div></li>`).join(''):'<p class="empty">Noch keine Vokabeln. Füge welche hinzu.</p>';
   $('#cnt').textContent=l.words.length+' Vokabeln';$('#start').disabled=!l.words.length;$('#t-test').disabled=!l.words.length}
 $('#lTitle').oninput=e=>{cur().title=e.target.value;save()};
 $('#vl').oninput=e=>{const li=e.target.closest('li');if(!li)return;cur().words[+li.dataset.i][e.target.dataset.k]=e.target.value;save()};
 $('#vl').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;cur().words.splice(+b.dataset.rm,1);save();renderList()};
 $('#add').onclick=()=>{cur().words.push({a:'',b:'',c:''});save();renderList();const ins=$('#vl').querySelectorAll('li:last-child input');ins[0]&&ins[0].focus()};
-function seg(id,set){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));set(b.dataset.v)}}
-seg('#mode',v=>mode=v);seg('#dir',v=>dir=v);
 $('#start').onclick=()=>startQuiz();
 
 /* ---------- Test ---------- */
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const ART=/^(to|the|a|an|der|die|das|ein|eine|le|la|les|l'|el|los|las|il|lo|gli|un|une|una|uno)\s+/i;
-const norm=s=>s.toLowerCase().replace(/\([^)]*\)/g,'').replace(/[.!?¿¡"„“”]/g,'').replace(ART,'').replace(/\s+/g,' ').trim();
-const alts=s=>s.split(/[,;/]| oder | or /).map(norm).filter(Boolean);
-function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);
-  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
-function check(given,exp){const g=norm(given);if(!g)return 0;const A=alts(exp);A.push(norm(exp));
-  if(A.includes(g))return 2;if(A.some(a=>a.length>=5&&lev(a,g)<=1))return 1;return 0}
-function speak(t,code){try{if(!code||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang=code;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const ART=/^(to|the|a|an|der|die|das|ein|eine)\s+/i;
+const norm=s=>s.toLowerCase().replace(/[.!?"„“”]/g,'').replace(ART,'').replace(/\s+/g,' ').trim();
+function speak(t,code){try{if(!code||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t.replace(/\([^)]*\)/g,''));u.lang=code;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 
 function startQuiz(words){const l=cur();if(!l)return;const src=(words||l.words).filter(w=>w.a.trim()&&w.b.trim());if(!src.length)return;
-  let m=mode;if(m==='mc'&&l.words.length<4)m='type';
-  quiz={m,items:shuffle(src.map(w=>{const d=dir==='mix'?(Math.random()<.5?'ab':'ba'):dir;
-    return{w,d,q:d==='ab'?w.a:w.b,ans:d==='ab'?w.b:w.a}})),i:0,res:[]};
+  quiz={items:shuffle(src.map(w=>({w,q:w.a,ans:w.b}))),i:0,res:[]};
   $('#t-test').disabled=false;show('test');renderQ()}
 
 function renderQ(){const l=cur(),z=quiz,it=z.items[z.i],box=$('#quiz');
   if(!it)return renderEnd();
-  const from=it.d==='ab'?l.lang:l.target,to=it.d==='ab'?l.target:l.lang;
-  const spk=it.d==='ab'&&l.code&&window.speechSynthesis?`<button class="spk" id="say" aria-label="Vorlesen">🔊</button>`:'';
-  let body='';
-  if(z.m==='type')body=`<form id="f" autocomplete="off"><input type="text" id="ans" aria-label="Deine Antwort auf ${esc(to)}" placeholder="auf ${esc(to)} …" autocapitalize="off" spellcheck="false" lang="${it.d==='ba'?esc(l.code):'de'}"><button class="btn main">Prüfen</button></form>`;
-  if(z.m==='mc'){const pool=shuffle(l.words.filter(w=>w!==it.w).map(w=>it.d==='ab'?w.b:w.a).filter(x=>x.trim()&&norm(x)!==norm(it.ans)));
-    const opts=shuffle([it.ans,...[...new Set(pool)].slice(0,3)]);
-    body=`<div class="choices">${opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
-  if(z.m==='card')body=`<div class="flip" id="flip"><button class="btn main big" id="turn">Umdrehen</button></div>`;
+  const pool=shuffle(l.words.filter(w=>w!==it.w&&w.b.trim()&&norm(w.b)!==norm(it.ans)).map(w=>w.b));
+  const opts=shuffle([it.ans,...[...new Set(pool)].slice(0,3)]);
   box.innerHTML=`<div class="meta"><span>Frage ${z.i+1} von ${z.items.length}</span><span>${z.res.filter(r=>r.ok).length} richtig</span></div>
   <div class="bar"><i style="width:${z.i/z.items.length*100}%"></i></div>
-  <div class="card"><div class="dir">${esc(from)} → ${esc(to)}</div><div class="q hand">${esc(it.q)} ${spk}</div>
-  <div class="hint" id="hint">${it.w.c&&it.d==='ab'?`<button class="btn ghost" id="hb" style="min-height:36px;font-size:14px">Satz aus dem Text zeigen</button>`:''}</div>
-  ${body}<div id="fb"></div></div>`;
-  const say=$('#say');if(say)say.onclick=()=>speak(it.w.a,l.code);
+  <div class="card"><div class="dir">Wie heißt das auf ${esc(l.target)}?</div><div class="q hand">${esc(it.q)}</div>
+  <div class="hint" id="hint">${it.w.c?`<button class="btn ghost" id="hb" style="min-height:36px;font-size:14px">Satz aus dem Text zeigen</button>`:''}</div>
+  <div class="choices" lang="${esc(l.tcode||'')}">${opts.map((o,k)=>`<button data-k="${k}"><span class="note" style="font:13px sans-serif;display:block">${k+1}</span>${esc(o)}</button>`).join('')}</div>
+  <div id="fb"></div></div>`;
   const hb=$('#hb');if(hb)hb.onclick=()=>{$('#hint').innerHTML='„'+hl(it.w.c,it.w.a)+'“'};
-  if(z.m==='type'){$('#ans').focus();$('#f').onsubmit=e=>{e.preventDefault();const v=$('#ans').value;if(!v.trim())return;const s=check(v,it.ans);answer(s>0,v,s===1)}}
-  if(z.m==='mc')box.querySelector('.choices').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-    const ok=norm(b.dataset.o)===norm(it.ans);box.querySelectorAll('.choices button').forEach(x=>{x.disabled=true;if(norm(x.dataset.o)===norm(it.ans))x.classList.add('ok')});
-    if(!ok)b.classList.add('bad');answer(ok,b.dataset.o,false)};
-  if(z.m==='card')$('#turn').onclick=()=>{$('#flip').innerHTML=`<div><div class="a">${esc(it.ans)}</div><p class="note">Hast du es gewusst?</p><div class="row" style="justify-content:center"><button class="btn" id="no">Nicht gewusst</button><button class="btn main" id="yes">Gewusst</button></div></div>`;
-    $('#yes').onclick=()=>{z.res.push({it,ok:true,given:''});next()};$('#no').onclick=()=>{z.res.push({it,ok:false,given:''});next()};$('#yes').focus()}}
+  box.querySelector('.choices').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+    const pick=opts[+b.dataset.k],ok=pick===it.ans;
+    box.querySelectorAll('.choices button').forEach(x=>{x.disabled=true;if(opts[+x.dataset.k]===it.ans)x.classList.add('ok')});
+    if(!ok)b.classList.add('bad');answer(ok,pick)}}
 
-function answer(ok,given,typo){const z=quiz,it=z.items[z.i];const r={it,ok,given};z.res.push(r);
-  const f=$('#ans');if(f)f.disabled=true;const fbtn=document.querySelector('#f button');if(fbtn)fbtn.remove();
-  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?(typo?'Fast richtig – kleiner Tippfehler. Gemeint ist:':'Richtig!'):'Leider falsch. Richtig ist:'}<span class="ans">${esc(it.ans)}</span></div>
-  <div class="row" style="justify-content:center">${!ok&&z.m==='type'?'<button class="btn ghost" id="over">Ich hatte doch recht</button>':''}<button class="btn main" id="nx">Weiter</button></div>`;
-  const o=$('#over');if(o)o.onclick=()=>{r.ok=true;next()};
+function answer(ok,given){const z=quiz,it=z.items[z.i],l=cur();z.res.push({it,ok,given});
+  const spk=l.tcode&&window.speechSynthesis?`<button class="spk" id="say" aria-label="Vorlesen">🔊</button>`:'';
+  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'Richtig!':'Leider falsch. Richtig ist:'}<span class="ans">${esc(it.ans)} ${spk}</span></div>
+  <div class="row" style="justify-content:center"><button class="btn main" id="nx">Weiter</button></div>`;
+  const say=$('#say');if(say)say.onclick=()=>speak(it.ans.split(',')[0],l.tcode);
   $('#nx').onclick=next;$('#nx').focus()}
 function next(){quiz.i++;renderQ()}
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#nx')&&document.activeElement!==$('#nx')&&!$('#v-test').hidden){e.preventDefault();$('#nx').click()}});
+document.addEventListener('keydown',e=>{if($('#v-test').hidden||e.target.matches('input,textarea'))return;
+  if(/^[1-4]$/.test(e.key)){const b=document.querySelector(`.choices button[data-k="${e.key-1}"]`);if(b&&!b.disabled)b.click()}
+  if(e.key==='Enter'&&$('#nx')&&document.activeElement!==$('#nx')){e.preventDefault();$('#nx').click()}});
 
 function grade(p){return p>=.92?'1':p>=.81?'2':p>=.67?'3':p>=.5?'4':p>=.3?'5':'6'}
 function renderEnd(){const z=quiz,n=z.res.length,k=z.res.filter(r=>r.ok).length,p=n?k/n:0,wrong=z.res.filter(r=>!r.ok);
