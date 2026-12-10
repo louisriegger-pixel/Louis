@@ -108,12 +108,12 @@ label.art #grenze{width:130px;min-height:38px;padding:7px 10px;background:var(--
         <div class="arten">
           <label class="art breit"><input type="checkbox" value="kurs" checked><span>der Kurs unter</span>
             <input id="grenze" inputmode="decimal" placeholder="z. B. 95,50"><span id="gWaehrung"></span><span>fällt</span></label>
-          <label class="art"><input type="checkbox" value="tief100"><span>ein neues <b>100-Tage-Tief</b> erreicht ist</span></label>
-          <label class="art"><input type="checkbox" value="tief200"><span>ein neues <b>200-Tage-Tief</b> erreicht ist</span></label>
+          <label class="art"><input type="checkbox" value="gd100"><span>der Kurs unter die <b>100-Tage-Linie</b> fällt</span></label>
+          <label class="art"><input type="checkbox" value="gd200"><span>der Kurs unter die <b>200-Tage-Linie</b> fällt</span></label>
           <label class="art"><input type="checkbox" value="tief1j"><span>ein neues <b>1-Jahres-Tief</b> erreicht ist</span></label>
           <label class="art"><input type="checkbox" value="tief2j"><span>ein neues <b>2-Jahres-Tief</b> erreicht ist</span></label>
         </div>
-        <div id="tiefInfo" class="note">Tiefs werden aus den Tagestiefs der Vergangenheit berechnet (ohne heute); 100/200 Tage = Handelstage.</div>
+        <div id="tiefInfo" class="note">100-/200-Tage-Linie = Durchschnitt der letzten 100/200 Schlusskurse. Tiefs = niedrigster Tageskurs im Zeitraum. Der heutige Tag zählt jeweils nicht mit.</div>
         <div class="row" style="margin-top:14px"><button class="btn main r" id="alarmBtn">Benachrichtigen</button></div>
       </form>
     </div>
@@ -171,7 +171,8 @@ const $ = id => document.getElementById(id);
 const fmt = (x, w) => x == null ? "–" : x.toLocaleString("de-DE", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + (w ? " " + w : "");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let gefunden = null;
-const TIEF = {tief100: "100-Tage-Tief", tief200: "200-Tage-Tief", tief1j: "1-Jahres-Tief", tief2j: "2-Jahres-Tief"};
+const TIEF = {tief1j: "1-Jahres-Tief", tief2j: "2-Jahres-Tief"};
+const LINIE = {gd100: "100-Tage-Linie", gd200: "200-Tage-Linie"};
 
 async function api(pfad, daten) {
   const opt = daten === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(daten)};
@@ -234,17 +235,17 @@ $("grenze").oninput = () => { $("alarmForm").querySelector("input[value=kurs]").
 // ---------- Liste
 function zeile(a) {
   const status = !a.aktiv ? `<span class="chip pause">pausiert</span>`
-    : a.ausgeloest ? `<span class="chip aus">ausgelöst ${esc(a.ausgeloest_zeit || "")}</span>`
+    : a.ausgeloest ? `<span class="chip aus">ausgelöst ${esc(a.ausgeloest_zeit || "")}</span>${LINIE[a.art] ? `<span class="a-sub">wird von selbst wieder aktiv, sobald der Kurs wieder über der Linie liegt</span>` : ""}`
     : `<span class="chip aktiv">wartet</span>`;
-  const tief = TIEF[a.art];
+  const tief = TIEF[a.art], linie = LINIE[a.art], verlauf = tief || linie;
   const abstand = a.kurs != null && a.grenze ? ((a.kurs / a.grenze - 1) * 100) : null;
   return `<li data-id="${esc(a.id)}">
     <div><div class="a-name">${esc(a.name)}</div>
       <div class="a-sub">${esc(a.isin)} · ${esc(a.boerse || a.symbol)}${a.kurs_zeit ? " · Stand " + esc(a.kurs_zeit) : ""}</div></div>
     <div class="a-kurs"><b>${fmt(a.kurs, a.waehrung)}</b>
-      <small>${tief ? `${tief} ${fmt(a.grenze, a.waehrung)}${a.tief_datum ? " vom " + esc(a.tief_datum) : ""}` : "Grenze " + fmt(a.grenze, a.waehrung)}${abstand != null ? ` · ${abstand >= 0 ? "+" : ""}${abstand.toFixed(1).replace(".", ",")} %` : ""}</small></div>
-    <div class="a-aktionen"><span class="chip art">${tief ? "neues " + tief : "Kurs unter Grenze"}</span>${status}
-      ${tief ? "" : `<button class="btn small" data-tat="grenze">Grenze ändern</button>`}
+      <small>${verlauf ? `${verlauf} ${fmt(a.grenze, a.waehrung)}${a.tief_datum ? " vom " + esc(a.tief_datum) : ""}` : "Grenze " + fmt(a.grenze, a.waehrung)}${abstand != null ? ` · ${abstand >= 0 ? "+" : ""}${abstand.toFixed(1).replace(".", ",")} %` : ""}</small></div>
+    <div class="a-aktionen"><span class="chip art">${tief ? "neues " + tief : linie ? "unter " + linie : "Kurs unter Grenze"}</span>${status}
+      ${verlauf ? "" : `<button class="btn small" data-tat="grenze">Grenze ändern</button>`}
       ${a.ausgeloest ? `<button class="btn small g" data-tat="reset">Wieder scharf schalten</button>` : ""}
       <button class="btn small o" data-tat="pause">${a.aktiv ? "Pausieren" : "Fortsetzen"}</button>
       <button class="btn small r" data-tat="loeschen">Löschen</button></div>

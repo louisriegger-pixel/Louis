@@ -40,15 +40,19 @@ USER_AGENT = (
 
 # Simulierte Kurse zum Testen ohne Internet: AKTIEN_ALARM_TESTKURSE='{"ISIN": 12.3}'
 TESTKURSE = json.loads(os.environ.get("AKTIEN_ALARM_TESTKURSE", "null") or "null")
-TESTHISTORIE = {}  # nur für Tests: ISIN -> [(date, tief), ...]
+TESTHISTORIE = {}  # nur für Tests: ISIN -> [(datum, tagestief, schlusskurs), ...]
 
 # Alarm-Arten: fester Grenzkurs oder neues Tief über einen Zeitraum
-TIEF_ARTEN = {            # Name, Anzahl Handelstage, Anzahl Kalendertage
-    "tief100": ("100-Tage-Tief", 100, None),
-    "tief200": ("200-Tage-Tief", 200, None),
-    "tief1j": ("1-Jahres-Tief", None, 365),
-    "tief2j": ("2-Jahres-Tief", None, 730),
+TIEF_ARTEN = {      # Name, Zeitraum in Kalendertagen
+    "tief1j": ("1-Jahres-Tief", 365),
+    "tief2j": ("2-Jahres-Tief", 730),
 }
+LINIEN_ARTEN = {    # gleitender Durchschnitt: Name, Anzahl Schlusskurse (Handelstage)
+    "gd100": ("100-Tage-Linie", 100),
+    "gd200": ("200-Tage-Linie", 200),
+}
+VERLAUF_ARTEN = {**TIEF_ARTEN, **LINIEN_ARTEN}   # brauchen den Kursverlauf
+WIEDER_SCHARF = 1.01  # Linien-Alarm wird wieder aktiv, wenn der Kurs 1 % über der Linie liegt
 
 sperre = threading.Lock()
 pruef_signal = threading.Event()
@@ -277,7 +281,7 @@ YAHOO_SUFFIX = {"_GER": ".DE", "_FRA": ".F", "_STU": ".SG", "_MUN": ".MU", "_DUS
 
 
 def yahoo_historie(symbol):
-    """Tagestiefs der letzten 2 Jahre: ([(datum, tief), ...], waehrung, letzter_kurs)."""
+    """Kursverlauf der letzten 2 Jahre: ([(datum, tagestief, schlusskurs), ...], waehrung, letzter_kurs)."""
     if symbol.startswith("TEST:"):
         return TESTHISTORIE[symbol[5:]], "EUR", None
     url = "https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(symbol) + "?range=2y&interval=1d"
@@ -289,8 +293,10 @@ def yahoo_historie(symbol):
     waehrung, faktor = meta.get("currency") or "", 1.0
     if waehrung == "GBp":
         waehrung, faktor = "GBP", 0.01
-    tiefs = ((r.get("indicators") or {}).get("quote") or [{}])[0].get("low") or []
-    hist = [(date.fromtimestamp(t), l * faktor) for t, l in zip(r.get("timestamp") or [], tiefs) if l is not None]
+    q = ((r.get("indicators") or {}).get("quote") or [{}])[0]
+    hist = [(date.fromtimestamp(t), l * faktor, c * faktor)
+            for t, l, c in zip(r.get("timestamp") or [], q.get("low") or [], q.get("close") or [])
+            if l is not None and c is not None]
     letzter = meta.get("regularMarketPrice")
     return hist, waehrung, (letzter * faktor if letzter is not None else None)
 
@@ -343,27 +349,30 @@ def hist_symbol_finden(isin, quelle, markt, symbol, waehrung, kurs):
             continue
         return s
     raise RuntimeError("Für dieses Wertpapier wurde kein Kursverlauf gefunden – "
-                       "Tief-Alarme sind hier leider nicht möglich, nur ein fester Grenzkurs.")
+                       "Tief- und Linien-Alarme sind hier leider nicht möglich, nur ein fester Grenzkurs.")
 
 
 _hist_cache = {}
 
 
-def tief_ermitteln(hist_symbol, art):
-    """(tiefstkurs, datum) im Zeitraum der Alarm-Art, ohne den heutigen Tag."""
+def grenze_ermitteln(hist_symbol, art):
+    """Aktuelle Grenze für Tief- und Linien-Alarme: (wert, datum des Tiefs oder None).
+    Der heutige Tag zählt nicht mit – verglichen wird der aktuelle Kurs mit der Vergangenheit."""
     heute = date.today()
     if (hist_symbol, heute) not in _hist_cache:
         _hist_cache[(hist_symbol, heute)] = yahoo_historie(hist_symbol)[0]
-    vergangen = [(d, l) for d, l in _hist_cache[(hist_symbol, heute)] if d < heute]
-    _, handelstage, kalendertage = TIEF_ARTEN[art]
-    if handelstage:
-        fenster = vergangen[-handelstage:]
-    else:
-        ab = heute - timedelta(days=kalendertage)
-        fenster = [x for x in vergangen if x[0] >= ab]
+    vergangen = [x for x in _hist_cache[(hist_symbol, heute)] if x[0] < heute]
+    if art in LINIEN_ARTEN:
+        anzahl = LINIEN_ARTEN[art][1]
+        if len(vergangen) < anzahl:
+            raise RuntimeError(f"zu wenig Kursverlauf ({len(vergangen)} von {anzahl} Tagen)")
+        schluss = [x[2] for x in vergangen[-anzahl:]]
+        return sum(schluss) / anzahl, None
+    ab = heute - timedelta(days=TIEF_ARTEN[art][1])
+    fenster = [x for x in vergangen if x[0] >= ab]
     if not fenster:
         raise RuntimeError("Kein Kursverlauf vorhanden")
-    datum, tief = min(fenster, key=lambda x: x[1])
+    datum, tief, _ = min(fenster, key=lambda x: x[1])
     return tief, datum
 
 
@@ -428,17 +437,26 @@ def _alle_pruefen():
             continue
 
         art = alarm.get("art") or "kurs"
-        if art in TIEF_ARTEN:
+        if art in VERLAUF_ARTEN:
             try:
-                tief, datum = tief_ermitteln(alarm["hist_symbol"], art)
-                alarm.update(grenze=tief, tief_datum=datum.strftime("%d.%m.%Y"))
+                wert, datum = grenze_ermitteln(alarm["hist_symbol"], art)
+                alarm.update(grenze=wert, tief_datum=datum.strftime("%d.%m.%Y") if datum else None)
             except Exception as e:  # noqa: BLE001
-                alarm["fehler"] = "Tief konnte nicht ermittelt werden: " + str(e)
+                alarm["fehler"] = f"{VERLAUF_ARTEN[art][0]} konnte nicht berechnet werden: {e}"
                 fehler.append(f"{alarm['name']}: {alarm['fehler']}")
                 continue
+        # Linien-Alarm: automatisch wieder scharf, sobald der Kurs wieder über der Linie liegt
+        if art in LINIEN_ARTEN and alarm["ausgeloest"] and kurs > alarm["grenze"] * WIEDER_SCHARF:
+            alarm["ausgeloest"], alarm["ausgeloest_zeit"] = False, None
 
         if alarm["aktiv"] and not alarm["ausgeloest"] and alarm.get("grenze") is not None and kurs < alarm["grenze"]:
-            if art in TIEF_ARTEN:
+            if art in LINIEN_ARTEN:
+                bezeichnung, anzahl = LINIEN_ARTEN[art]
+                einleitung = f"Die Aktie {alarm['name']} liegt jetzt unter ihrer {bezeichnung}."
+                grenzzeile = (f"{bezeichnung}: {zahl(alarm['grenze'])} {waehrung} "
+                              f"(Durchschnitt der letzten {anzahl} Schlusskurse)")
+                betreff = f"Kursalarm: {alarm['name']} unter {bezeichnung}"
+            elif art in TIEF_ARTEN:
                 bezeichnung = TIEF_ARTEN[art][0]
                 einleitung = f"Die Aktie {alarm['name']} ist auf ein neues {bezeichnung} gefallen."
                 grenzzeile = f"Bisheriges {bezeichnung}: {zahl(alarm['grenze'])} {waehrung} (vom {alarm['tief_datum']})"
@@ -473,7 +491,7 @@ def _alle_pruefen():
             neu = nach_id.get(a["id"])
             if neu:
                 felder = ["kurs", "waehrung", "kurs_zeit", "fehler", "ausgeloest", "ausgeloest_zeit"]
-                if (a.get("art") or "kurs") in TIEF_ARTEN:
+                if (a.get("art") or "kurs") in VERLAUF_ARTEN:
                     felder += ["grenze", "tief_datum"]
                 for feld in felder:
                     if feld in neu:
@@ -573,7 +591,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/alarm":
             isin = str(k.get("isin", "")).strip().upper()
             markt = str(k.get("markt", "")).strip()
-            arten = [a for a in k.get("arten", ["kurs"]) if a == "kurs" or a in TIEF_ARTEN]
+            arten = [a for a in k.get("arten", ["kurs"]) if a == "kurs" or a in VERLAUF_ARTEN]
             if len(isin) != 12 or not markt:
                 return self.senden(400, {"fehler": "Bitte zuerst eine gültige ISIN suchen."})
             if not arten:
@@ -599,7 +617,7 @@ class Handler(BaseHTTPRequestHandler):
                 "kurs_zeit": k.get("zeit") or jetzt(),
             }
             neue = []
-            if any(a in TIEF_ARTEN for a in arten):
+            if any(a in VERLAUF_ARTEN for a in arten):
                 try:
                     hist_symbol = hist_symbol_finden(isin, basis["quelle"], markt, str(k.get("symbol") or ""),
                                                      basis["waehrung"], basis["kurs"])
@@ -607,12 +625,13 @@ class Handler(BaseHTTPRequestHandler):
                     return self.senden(400, {"fehler": str(e)})
             for art in arten:
                 alarm = dict(basis, id=uuid.uuid4().hex[:10], art=art, grenze=grenze)
-                if art in TIEF_ARTEN:
+                if art in VERLAUF_ARTEN:
                     try:
-                        tief, datum = tief_ermitteln(hist_symbol, art)
+                        wert, datum = grenze_ermitteln(hist_symbol, art)
                     except Exception as e:  # noqa: BLE001
-                        return self.senden(400, {"fehler": "Tief konnte nicht ermittelt werden: " + str(e)})
-                    alarm.update(hist_symbol=hist_symbol, grenze=tief, tief_datum=datum.strftime("%d.%m.%Y"))
+                        return self.senden(400, {"fehler": f"{VERLAUF_ARTEN[art][0]} konnte nicht berechnet werden: {e}"})
+                    alarm.update(hist_symbol=hist_symbol, grenze=wert,
+                                 tief_datum=datum.strftime("%d.%m.%Y") if datum else None)
                 neue.append(alarm)
             with sperre:
                 daten = laden()

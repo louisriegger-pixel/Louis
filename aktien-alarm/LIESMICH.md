@@ -22,7 +22,8 @@ Der Browser öffnet sich mit http://localhost:8765.
 2. Unter **Wann prüfen?** wählen: *regelmäßig alle … Minuten* oder *einmal täglich um …* (z. B. 10:00), wahlweise nur Mo–Fr.
 3. Oben die **ISIN** eingeben → *Suchen* → Börsenplatz wählen → ankreuzen, wann Sie eine E-Mail möchten → **Benachrichtigen**:
    - der Kurs fällt unter einen festen **Grenzkurs**
-   - ein neues **100-Tage-Tief**, **200-Tage-Tief**, **1-Jahres-Tief** oder **2-Jahres-Tief** ist erreicht
+   - der Kurs fällt unter die **100-Tage-Linie** oder **200-Tage-Linie** (gleitender Durchschnitt)
+   - ein neues **1-Jahres-Tief** oder **2-Jahres-Tief** ist erreicht
    (mehrere Häkchen gleichzeitig möglich – jedes wird ein eigener Alarm)
 
 Das Programm prüft die Kurse dann automatisch. Fällt ein Kurs unter die
@@ -38,9 +39,13 @@ wird er erneut aktiv.
 - **Kursquelle:** onvista (findet Aktien, ETFs und Fonds direkt per ISIN, alle Börsenplätze).
   Voreingestellt ist **Tradegate** (8–22 Uhr, praktisch live); Xetra-Kurse sind dort ca. 15 Min. verzögert.
   Findet onvista nichts, wird automatisch Yahoo Finance verwendet.
-- **Tief-Alarme:** Das Tief wird bei jeder Prüfung aus den Tagestiefs der Vergangenheit berechnet (der heutige Tag
-  zählt nicht mit). 100/200 Tage sind Handelstage. Der Kursverlauf kommt von Yahoo Finance (bei deutschen
-  Börsenplätzen der Xetra-Verlauf), weil onvista den Verlauf nicht für Programme freigibt.
+- **100-/200-Tage-Linie:** Durchschnitt der letzten 100 bzw. 200 Schlusskurse (Handelstage, ohne heute).
+  Liegt der Kurs schon beim Einrichten darunter, kommt sofort eine E-Mail. Steigt der Kurs danach wieder
+  über die Linie (mind. 1 % darüber), wird der Alarm von selbst wieder scharf – beim nächsten Fall kommt erneut eine E-Mail.
+- **1-/2-Jahres-Tief:** niedrigster Tageskurs im Zeitraum (ohne heute). Nach dem Auslösen mit
+  *Wieder scharf schalten* erneut aktivieren.
+- Der Kursverlauf kommt von Yahoo Finance (bei deutschen Börsenplätzen der Xetra-Verlauf), weil onvista den
+  Verlauf nicht für Programme freigibt. Der aktuelle Kurs kommt weiterhin von onvista.
 - Der Grenzkurs gilt in der Währung des gewählten Börsenplatzes (deutsche Börsen = EUR, NASDAQ = USD).
 - Alle Daten (auch das App-Passwort) liegen nur lokal in `daten.json` in diesem Ordner.
   Diese Datei nicht weitergeben. Das App-Passwort kann bei Google jederzeit gelöscht werden.
