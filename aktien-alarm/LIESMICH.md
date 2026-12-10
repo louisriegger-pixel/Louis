@@ -19,9 +19,10 @@ Schickt Ihnen eine E-Mail, sobald eine Aktie unter einen von Ihnen festgelegten 
 Der Browser öffnet sich mit http://localhost:8765.
 
 1. Unter **E-Mail-Einstellungen** Ihre Adresse und das App-Passwort eintragen → *Speichern* → *Test-E-Mail senden*.
-2. Oben die **ISIN** eingeben → *Suchen* → Börse wählen → Grenzkurs eingeben → **Benachrichtigen**.
+2. Unter **Wann prüfen?** wählen: *regelmäßig alle … Minuten* oder *einmal täglich um …* (z. B. 10:00), wahlweise nur Mo–Fr.
+3. Oben die **ISIN** eingeben → *Suchen* → Börsenplatz wählen → Grenzkurs eingeben → **Benachrichtigen**.
 
-Das Programm prüft die Kurse automatisch (Standard: alle 15 Minuten). Fällt ein Kurs unter die
+Das Programm prüft die Kurse dann automatisch. Fällt ein Kurs unter die
 Grenze, kommt **eine** E-Mail und der Alarm steht auf „ausgelöst“. Mit *Wieder scharf schalten*
 wird er erneut aktiv.
 
@@ -29,7 +30,11 @@ wird er erneut aktiv.
 
 - **Das Fenster muss offen bleiben** und der Computer an sein – nur dann wird geprüft.
   Den Browser dürfen Sie schließen; die Oberfläche ist jederzeit wieder unter http://localhost:8765 erreichbar.
-- Kurse kommen kostenlos von Yahoo Finance und sind je nach Börse bis zu ca. 15 Minuten verzögert.
-- Der Grenzkurs gilt in der Währung des gewählten Handelsplatzes (z. B. Xetra = EUR, NASDAQ = USD).
+- Bei „einmal täglich“: War der Computer um die Uhrzeit aus, wird die Prüfung beim nächsten Start am selben Tag nachgeholt.
+  Kurseinbrüche zwischen zwei Prüfungen bemerkt das Programm nicht – dafür „regelmäßig“ wählen.
+- **Kursquelle:** onvista (findet Aktien, ETFs und Fonds direkt per ISIN, alle Börsenplätze).
+  Voreingestellt ist **Tradegate** (8–22 Uhr, praktisch live); Xetra-Kurse sind dort ca. 15 Min. verzögert.
+  Findet onvista nichts, wird automatisch Yahoo Finance verwendet.
+- Der Grenzkurs gilt in der Währung des gewählten Börsenplatzes (deutsche Börsen = EUR, NASDAQ = USD).
 - Alle Daten (auch das App-Passwort) liegen nur lokal in `daten.json` in diesem Ordner.
   Diese Datei nicht weitergeben. Das App-Passwort kann bei Google jederzeit gelöscht werden.
