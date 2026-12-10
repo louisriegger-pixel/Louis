@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aktien-Alarm</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--fill:light-dark(#f2f2f7,#2c2c2e);--line:light-dark(#e5e5ea,#38383a);
+--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#6e6e73,#a1a1a6);
+--blue:light-dark(#007aff,#0a84ff);--green:light-dark(#1f9e43,#30d158);--orange:light-dark(#e67a00,#ff9f0a);--red:light-dark(#e0352b,#ff453a);
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;
+--shadow:0 1px 2px light-dark(#0000000d,#0000),0 8px 28px light-dark(#0000000f,#0000)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 var(--sans);letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:clamp(20px,5vw,48px) max(4vw,14px) 60px}
+header{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.icon{flex:none;width:60px;height:60px;border-radius:15px;background:var(--red);display:grid;place-items:center;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--red) 70%,transparent)}
+.icon svg{width:36px;height:36px}
+h1{font:800 clamp(30px,6vw,42px)/1.05 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;letter-spacing:-.03em;margin:0}
+header p{margin:2px 0 0;color:var(--soft);font-size:16px}
+.box{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:clamp(18px,3.5vw,28px);margin-bottom:16px}
+h2{font:700 22px/1.2 var(--sans);letter-spacing:-.02em;margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row>label{flex:1 1 200px}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--soft)}
+input,select{font:16px/1.4 var(--sans);color:var(--ink);background:var(--fill);border:0;border-radius:12px;padding:11px 12px;min-height:46px;width:100%}
+input.isin::placeholder{text-transform:none;letter-spacing:0}
+input.isin{text-transform:uppercase;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.btn{--k:var(--blue);min-height:46px;padding:0 20px;border-radius:999px;border:0;background:color-mix(in srgb,var(--k) 13%,var(--card));color:var(--k);font:600 16px/1 var(--sans);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.main{background:var(--k);color:#fff}
+.btn.main:hover:not(:disabled){filter:brightness(1.08)}
+.btn.r{--k:var(--red)}.btn.g{--k:var(--green)}.btn.o{--k:var(--orange)}
+.btn.small{min-height:36px;padding:0 14px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 60%,transparent);outline-offset:2px}
+.found{margin-top:16px;padding:16px;border-radius:16px;background:var(--fill)}
+.found .name{font-weight:700;font-size:19px}
+.found .meta{color:var(--soft);font-size:14px;margin-bottom:12px}
+.found .preis{font-variant-numeric:tabular-nums;font-weight:700}
+.msg{margin-top:12px;padding:11px 15px;border-radius:14px;background:color-mix(in srgb,var(--blue) 10%,var(--card));color:var(--blue);font-weight:600;font-size:15px}
+.msg.err{background:color-mix(in srgb,var(--red) 10%,var(--card));color:var(--red)}
+.msg.ok{background:color-mix(in srgb,var(--green) 12%,var(--card));color:var(--green)}
+.msg:empty{display:none}
+ul.alarme{list-style:none;margin:0;padding:0}
+ul.alarme li{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:14px 0;border-top:1px solid var(--line)}
+ul.alarme li:first-child{border-top:0;padding-top:0}
+.a-name{font-weight:700;font-size:17px}
+.a-sub{color:var(--soft);font-size:13px}
+.a-kurs{text-align:right;font-variant-numeric:tabular-nums}
+.a-kurs b{font-size:18px}
+.a-kurs small{display:block;color:var(--soft);font-size:13px}
+.a-aktionen{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.chip.aktiv{background:color-mix(in srgb,var(--green) 15%,var(--card));color:var(--green)}
+.chip.aus{background:color-mix(in srgb,var(--red) 15%,var(--card));color:var(--red)}
+.chip.pause{background:var(--fill);color:var(--soft)}
+.a-fehler{grid-column:1/-1;color:var(--red);font-size:13px}
+.leer{color:var(--soft);text-align:center;padding:18px 0}
+details summary{cursor:pointer;font:700 22px/1.2 var(--sans);letter-spacing:-.02em;list-style:none;display:flex;align-items:center;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(-45deg);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details[open] summary{margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.hilfe{font-size:14px;color:var(--soft);background:var(--fill);border-radius:14px;padding:12px 16px;margin-top:14px}
+.hilfe ol{margin:6px 0 0;padding-left:20px}
+.fuss{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;color:var(--soft);font-size:14px}
+.warn{color:var(--orange);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5l6 6 4-4 8 9"/><path d="M15 16h6v-6"/></svg></div>
+    <div><h1>Aktien-Alarm</h1><p>E-Mail, sobald ein Kurs unter Ihre Grenze fällt</p></div>
+  </header>
+
+  <div id="einrichtenHinweis" class="msg err" hidden></div>
+
+  <section class="box">
+    <h2>Aktie hinzufügen</h2>
+    <form class="row" id="suchForm">
+      <label class="f">ISIN<input class="isin" id="isin" placeholder="z. B. DE0007164600" maxlength="12" autocomplete="off" required></label>
+      <button class="btn main" id="suchBtn">Suchen</button>
+    </form>
+    <div id="suchMsg" class="msg"></div>
+    <div class="found" id="gefunden" hidden>
+      <div class="name" id="gName"></div>
+      <div class="meta"><span id="gIsin"></span> · aktuell <span class="preis" id="gKurs"></span></div>
+      <form class="row" id="alarmForm">
+        <label class="f">Börse<select id="gBoerse"></select></label>
+        <label class="f">Benachrichtigen, wenn Kurs unter …<input id="grenze" inputmode="decimal" placeholder="z. B. 95,50" required></label>
+        <button class="btn main r">Benachrichtigen</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2>Meine Alarme</h2>
+    <ul class="alarme" id="liste"></ul>
+  </section>
+
+  <section class="box">
+    <details id="einstBox">
+      <summary>E-Mail-Einstellungen</summary>
+      <form id="einstForm">
+        <div class="grid">
+          <label class="f">Ihre E-Mail-Adresse (Absender)<input id="absender" type="email" autocomplete="off" placeholder="name@gmail.com"></label>
+          <label class="f">App-Passwort<input id="passwort" type="password" autocomplete="new-password" placeholder="16 Zeichen"></label>
+          <label class="f">Empfänger (leer = gleiche Adresse)<input id="empfaenger" type="email" autocomplete="off"></label>
+          <label class="f">Prüfen alle … Minuten<input id="intervall" type="number" min="1" step="1"></label>
+          <label class="f">SMTP-Server<input id="smtpServer"></label>
+          <label class="f">SMTP-Port<input id="smtpPort" type="number"></label>
+        </div>
+        <div class="row" style="margin-top:16px">
+          <button class="btn main">Speichern</button>
+          <button type="button" class="btn g" id="testBtn">Test-E-Mail senden</button>
+        </div>
+        <div id="einstMsg" class="msg"></div>
+        <div class="hilfe">
+          <b>Gmail / Googlemail:</b> Google erlaubt das Senden nur mit einem <b>App-Passwort</b> (nicht Ihrem normalen Passwort).
+          <ol>
+            <li>Bestätigung in zwei Schritten im Google-Konto aktivieren (falls noch nicht geschehen).</li>
+            <li>Unter <b>myaccount.google.com/apppasswords</b> ein App-Passwort erstellen, Name z. B. „Aktien-Alarm“.</li>
+            <li>Die 16 Zeichen hier einfügen. Server <b>smtp.gmail.com</b>, Port <b>465</b>.</li>
+          </ol>
+          Andere Anbieter: GMX <b>mail.gmx.net</b> / 587 · Web.de <b>smtp.web.de</b> / 587 · Outlook <b>smtp-mail.outlook.com</b> / 587
+        </div>
+      </form>
+    </details>
+  </section>
+
+  <div class="fuss">
+    <span id="stand">–</span>
+    <button class="btn small" id="pruefBtn">Jetzt prüfen</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (x, w) => x == null ? "–" : x.toLocaleString("de-DE", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + (w ? " " + w : "");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let gefunden = null;
+
+async function api(pfad, daten) {
+  const opt = daten === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(daten)};
+  const r = await fetch(pfad, opt);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.fehler || "Fehler " + r.status);
+  return j;
+}
+function meldung(el, text, art = "") { el.className = "msg " + art; el.textContent = text; }
+
+// ---------- Suche
+$("suchForm").onsubmit = async e => {
+  e.preventDefault();
+  const isin = $("isin").value.trim().toUpperCase();
+  $("gefunden").hidden = true;
+  if (!/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(isin)) return meldung($("suchMsg"), "Eine ISIN hat 12 Zeichen, z. B. DE0007164600.", "err");
+  meldung($("suchMsg"), "Suche …");
+  $("suchBtn").disabled = true;
+  try {
+    const j = await api("/api/suche?isin=" + encodeURIComponent(isin));
+    gefunden = {isin, treffer: j.treffer, kurs: j.kurs, waehrung: j.waehrung, i: 0};
+    $("gName").textContent = j.treffer[0].name;
+    $("gIsin").textContent = isin;
+    $("gKurs").textContent = fmt(j.kurs, j.waehrung);
+    $("gBoerse").innerHTML = j.treffer.map((t, i) => `<option value="${i}">${esc(t.boerse || "?")} (${esc(t.symbol)})</option>`).join("");
+    $("gefunden").hidden = false;
+    meldung($("suchMsg"), "");
+    $("grenze").focus();
+  } catch (err) { meldung($("suchMsg"), err.message, "err"); }
+  $("suchBtn").disabled = false;
+};
+$("gBoerse").onchange = async () => {
+  const i = +$("gBoerse").value, t = gefunden.treffer[i];
+  $("gKurs").textContent = "…";
+  try {
+    const j = await api("/api/kurs?symbol=" + encodeURIComponent(t.symbol));
+    Object.assign(gefunden, {i, kurs: j.kurs, waehrung: j.waehrung});
+    $("gKurs").textContent = fmt(j.kurs, j.waehrung);
+  } catch (err) { $("gKurs").textContent = "nicht verfügbar"; }
+};
+$("alarmForm").onsubmit = async e => {
+  e.preventDefault();
+  const t = gefunden.treffer[gefunden.i];
+  try {
+    await api("/api/alarm", {isin: gefunden.isin, symbol: t.symbol, name: t.name, boerse: t.boerse,
+      grenze: $("grenze").value, kurs: gefunden.kurs, waehrung: gefunden.waehrung});
+    $("gefunden").hidden = true; $("isin").value = ""; $("grenze").value = "";
+    meldung($("suchMsg"), "Alarm gespeichert. Sie bekommen eine E-Mail, sobald der Kurs darunter fällt.", "ok");
+    laden();
+  } catch (err) { meldung($("suchMsg"), err.message, "err"); }
+};
+
+// ---------- Liste
+function zeile(a) {
+  const status = !a.aktiv ? `<span class="chip pause">pausiert</span>`
+    : a.ausgeloest ? `<span class="chip aus">ausgelöst ${esc(a.ausgeloest_zeit || "")}</span>`
+    : `<span class="chip aktiv">wartet</span>`;
+  const abstand = a.kurs != null ? ((a.kurs / a.grenze - 1) * 100) : null;
+  return `<li data-id="${esc(a.id)}">
+    <div><div class="a-name">${esc(a.name)}</div>
+      <div class="a-sub">${esc(a.isin)} · ${esc(a.boerse || a.symbol)}</div></div>
+    <div class="a-kurs"><b>${fmt(a.kurs, a.waehrung)}</b>
+      <small>Grenze ${fmt(a.grenze, a.waehrung)}${abstand != null ? ` · ${abstand >= 0 ? "+" : ""}${abstand.toFixed(1).replace(".", ",")} %` : ""}</small></div>
+    <div class="a-aktionen">${status}
+      <button class="btn small" data-tat="grenze">Grenze ändern</button>
+      ${a.ausgeloest ? `<button class="btn small g" data-tat="reset">Wieder scharf schalten</button>` : ""}
+      <button class="btn small o" data-tat="pause">${a.aktiv ? "Pausieren" : "Fortsetzen"}</button>
+      <button class="btn small r" data-tat="loeschen">Löschen</button></div>
+    ${a.fehler ? `<div class="a-fehler">${esc(a.fehler)}</div>` : ""}
+  </li>`;
+}
+let alarme = [];
+$("liste").onclick = async e => {
+  const b = e.target.closest("button[data-tat]"); if (!b) return;
+  const id = b.closest("li").dataset.id, a = alarme.find(x => x.id === id);
+  try {
+    if (b.dataset.tat === "grenze") {
+      const neu = prompt(`Neue Grenze für ${a.name}:`, String(a.grenze).replace(".", ","));
+      if (neu) await api("/api/alarm/aendern", {id, grenze: neu});
+    } else if (b.dataset.tat === "reset") await api("/api/alarm/aendern", {id, zuruecksetzen: true});
+    else if (b.dataset.tat === "pause") await api("/api/alarm/aendern", {id, aktiv: !a.aktiv});
+    else if (b.dataset.tat === "loeschen" && confirm(`Alarm für ${a.name} löschen?`)) await api("/api/alarm/loeschen", {id});
+  } catch (err) { alert(err.message); }
+  laden();
+};
+
+// ---------- Einstellungen
+let einstGeladen = false;
+$("einstForm").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await api("/api/einstellungen", {absender: $("absender").value, passwort: $("passwort").value, empfaenger: $("empfaenger").value,
+      intervall_minuten: $("intervall").value, smtp_server: $("smtpServer").value, smtp_port: $("smtpPort").value});
+    $("passwort").value = "";
+    meldung($("einstMsg"), "Gespeichert.", "ok");
+    einstGeladen = false; laden();
+  } catch (err) { meldung($("einstMsg"), err.message, "err"); }
+};
+$("testBtn").onclick = async () => {
+  meldung($("einstMsg"), "Sende Test-E-Mail …");
+  try { await api("/api/testmail", {}); meldung($("einstMsg"), "Test-E-Mail wurde gesendet – bitte Postfach prüfen.", "ok"); }
+  catch (err) { meldung($("einstMsg"), "Fehler: " + err.message, "err"); }
+};
+$("pruefBtn").onclick = async () => {
+  $("pruefBtn").disabled = true; $("stand").textContent = "Prüfe Kurse …";
+  try { await api("/api/jetzt-pruefen", {}); } catch (err) { alert(err.message); }
+  $("pruefBtn").disabled = false; laden();
+};
+
+// ---------- Laden
+async function laden() {
+  let d;
+  try { d = await api("/api/daten"); }
+  catch { $("stand").innerHTML = `<span class="warn">Keine Verbindung – läuft das Programm noch?</span>`; return; }
+  alarme = d.alarme;
+  $("liste").innerHTML = alarme.length ? alarme.map(zeile).join("") : `<li class="leer">Noch keine Alarme. Oben eine ISIN eingeben.</li>`;
+  const e = d.einstellungen;
+  if (!einstGeladen) {
+    $("absender").value = e.absender; $("empfaenger").value = e.empfaenger; $("intervall").value = e.intervall_minuten;
+    $("smtpServer").value = e.smtp_server; $("smtpPort").value = e.smtp_port;
+    $("passwort").placeholder = e.passwort_gesetzt ? "gespeichert – leer lassen zum Behalten" : "16 Zeichen";
+    einstGeladen = true;
+  }
+  const fehlt = !e.absender || !e.passwort_gesetzt;
+  $("einrichtenHinweis").hidden = !fehlt;
+  $("einrichtenHinweis").textContent = "Bitte zuerst unten die E-Mail-Einstellungen ausfüllen – sonst kann keine Benachrichtigung verschickt werden.";
+  if (fehlt) $("einstBox").open = true;
+  $("stand").textContent = d.letzte_pruefung ? `Zuletzt geprüft: ${d.letzte_pruefung} · alle ${e.intervall_minuten} Min.` : "Noch nicht geprüft";
+}
+laden();
+setInterval(laden, 30000);
+</script>
+</body>
+</html>
