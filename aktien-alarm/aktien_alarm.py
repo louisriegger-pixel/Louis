@@ -25,7 +25,7 @@ import urllib.parse
 import urllib.request
 import uuid
 import webbrowser
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from email.message import EmailMessage
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -40,6 +40,15 @@ USER_AGENT = (
 
 # Simulierte Kurse zum Testen ohne Internet: AKTIEN_ALARM_TESTKURSE='{"ISIN": 12.3}'
 TESTKURSE = json.loads(os.environ.get("AKTIEN_ALARM_TESTKURSE", "null") or "null")
+TESTHISTORIE = {}  # nur für Tests: ISIN -> [(date, tief), ...]
+
+# Alarm-Arten: fester Grenzkurs oder neues Tief über einen Zeitraum
+TIEF_ARTEN = {            # Name, Anzahl Handelstage, Anzahl Kalendertage
+    "tief100": ("100-Tage-Tief", 100, None),
+    "tief200": ("200-Tage-Tief", 200, None),
+    "tief1j": ("1-Jahres-Tief", None, 365),
+    "tief2j": ("2-Jahres-Tief", None, 730),
+}
 
 sperre = threading.Lock()
 pruef_signal = threading.Event()
@@ -177,7 +186,8 @@ def onvista_maerkte(typ, wert):
             "zeit": zeit_lesbar(q.get("datetimeLast")),
         })
     maerkte.sort(key=lambda x: (x["waehrung"] != "EUR", MARKT_RANG.get(x["code"], 50)))
-    return (d.get("instrument") or {}).get("name"), maerkte
+    instrument = d.get("instrument") or {}
+    return instrument.get("name"), maerkte, instrument.get("symbol") or ""
 
 
 # --- Yahoo Finance (Ersatz, falls onvista nichts findet)
@@ -227,9 +237,10 @@ def isin_suchen(isin):
         treffer = onvista_suchen(isin)
         if treffer:
             typ, wert, name = treffer
-            name2, maerkte = onvista_maerkte(typ, wert)
+            name2, maerkte, symbol = onvista_maerkte(typ, wert)
             if maerkte:
-                return {"name": name2 or name, "quelle": "onvista", "typ": typ, "wert": wert, "maerkte": maerkte}
+                return {"name": name2 or name, "quelle": "onvista", "typ": typ, "wert": wert,
+                        "symbol": symbol, "maerkte": maerkte}
     except Exception as e:  # noqa: BLE001
         fehler.append(str(e))
     try:
@@ -255,6 +266,105 @@ def kurs_fuer_alarm(alarm, cache):
                 return m["kurs"], m["waehrung"], m["zeit"]
         raise RuntimeError(f"Kein Kurs am Handelsplatz {alarm.get('boerse')} gefunden")
     return yahoo_kurs(alarm.get("markt") or alarm["symbol"])
+
+
+# ---------------------------------------------------------------- Kursverlauf (für Tief-Alarme)
+#  onvista gibt den Verlauf nicht an Programme heraus, daher Tagestiefs von Yahoo Finance
+#  (bei deutschen Börsenplätzen der Xetra-Verlauf).
+
+YAHOO_SUFFIX = {"_GER": ".DE", "_FRA": ".F", "_STU": ".SG", "_MUN": ".MU", "_DUS": ".DU",
+                "_BER": ".BE", "_HAM": ".HM", "_HAN": ".HA"}
+
+
+def yahoo_historie(symbol):
+    """Tagestiefs der letzten 2 Jahre: ([(datum, tief), ...], waehrung, letzter_kurs)."""
+    if symbol.startswith("TEST:"):
+        return TESTHISTORIE[symbol[5:]], "EUR", None
+    url = "https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(symbol) + "?range=2y&interval=1d"
+    ergebnis = (http_json(url).get("chart") or {}).get("result") or []
+    if not ergebnis:
+        raise RuntimeError("Kein Kursverlauf für " + symbol)
+    r = ergebnis[0]
+    meta = r.get("meta") or {}
+    waehrung, faktor = meta.get("currency") or "", 1.0
+    if waehrung == "GBp":
+        waehrung, faktor = "GBP", 0.01
+    tiefs = ((r.get("indicators") or {}).get("quote") or [{}])[0].get("low") or []
+    hist = [(date.fromtimestamp(t), l * faktor) for t, l in zip(r.get("timestamp") or [], tiefs) if l is not None]
+    letzter = meta.get("regularMarketPrice")
+    return hist, waehrung, (letzter * faktor if letzter is not None else None)
+
+
+def openfigi_xetra(isin):
+    req = urllib.request.Request(
+        "https://api.openfigi.com/v3/mapping",
+        data=json.dumps([{"idType": "ID_ISIN", "idValue": isin, "exchCode": "GY"}]).encode(),
+        headers={"Content-Type": "application/json", "User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=20) as antwort:
+        daten = json.loads(antwort.read().decode("utf-8"))
+    return [x["ticker"] + ".DE" for x in (daten[0].get("data") or []) if x.get("ticker")]
+
+
+def hist_symbol_finden(isin, quelle, markt, symbol, waehrung, kurs):
+    """Sucht das Yahoo-Kürzel, dessen Kursverlauf zur gewählten Aktie passt."""
+    if quelle == "test":
+        return "TEST:" + isin
+    if quelle != "onvista":
+        kandidaten = [markt]
+    else:
+        kandidaten = []
+        if symbol:
+            if YAHOO_SUFFIX.get(markt):
+                kandidaten.append(symbol + YAHOO_SUFFIX[markt])
+            kandidaten += [symbol + ".DE", symbol + ".F"]
+        try:
+            url = "https://query2.finance.yahoo.com/v1/finance/search?" + urllib.parse.urlencode(
+                {"q": isin, "quotesCount": 10, "newsCount": 0, "listsCount": 0})
+            kandidaten += [q["symbol"] for q in http_json(url).get("quotes", []) if q.get("symbol")]
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            kandidaten += openfigi_xetra(isin)
+        except Exception:  # noqa: BLE001
+            pass
+    geprueft = set()
+    for s in kandidaten:
+        if s in geprueft:
+            continue
+        geprueft.add(s)
+        try:
+            hist, w, letzter = yahoo_historie(s)
+        except Exception:  # noqa: BLE001
+            continue
+        if w != waehrung or len(hist) < 20:
+            continue
+        # Sicherheitsprüfung: Kurs muss zum aktuellen Kurs passen (sonst falsches Wertpapier)
+        if kurs and letzter and abs(letzter / kurs - 1) > 0.15:
+            continue
+        return s
+    raise RuntimeError("Für dieses Wertpapier wurde kein Kursverlauf gefunden – "
+                       "Tief-Alarme sind hier leider nicht möglich, nur ein fester Grenzkurs.")
+
+
+_hist_cache = {}
+
+
+def tief_ermitteln(hist_symbol, art):
+    """(tiefstkurs, datum) im Zeitraum der Alarm-Art, ohne den heutigen Tag."""
+    heute = date.today()
+    if (hist_symbol, heute) not in _hist_cache:
+        _hist_cache[(hist_symbol, heute)] = yahoo_historie(hist_symbol)[0]
+    vergangen = [(d, l) for d, l in _hist_cache[(hist_symbol, heute)] if d < heute]
+    _, handelstage, kalendertage = TIEF_ARTEN[art]
+    if handelstage:
+        fenster = vergangen[-handelstage:]
+    else:
+        ab = heute - timedelta(days=kalendertage)
+        fenster = [x for x in vergangen if x[0] >= ab]
+    if not fenster:
+        raise RuntimeError("Kein Kursverlauf vorhanden")
+    datum, tief = min(fenster, key=lambda x: x[1])
+    return tief, datum
 
 
 # ---------------------------------------------------------------- E-Mail
@@ -317,18 +427,37 @@ def _alle_pruefen():
             fehler.append(f"{alarm['name']}: {e}")
             continue
 
-        if alarm["aktiv"] and not alarm["ausgeloest"] and kurs < alarm["grenze"]:
+        art = alarm.get("art") or "kurs"
+        if art in TIEF_ARTEN:
+            try:
+                tief, datum = tief_ermitteln(alarm["hist_symbol"], art)
+                alarm.update(grenze=tief, tief_datum=datum.strftime("%d.%m.%Y"))
+            except Exception as e:  # noqa: BLE001
+                alarm["fehler"] = "Tief konnte nicht ermittelt werden: " + str(e)
+                fehler.append(f"{alarm['name']}: {alarm['fehler']}")
+                continue
+
+        if alarm["aktiv"] and not alarm["ausgeloest"] and alarm.get("grenze") is not None and kurs < alarm["grenze"]:
+            if art in TIEF_ARTEN:
+                bezeichnung = TIEF_ARTEN[art][0]
+                einleitung = f"Die Aktie {alarm['name']} ist auf ein neues {bezeichnung} gefallen."
+                grenzzeile = f"Bisheriges {bezeichnung}: {zahl(alarm['grenze'])} {waehrung} (vom {alarm['tief_datum']})"
+                betreff = f"Kursalarm: {alarm['name']} – neues {bezeichnung}"
+            else:
+                einleitung = f"Die Aktie {alarm['name']} ist unter Ihren Grenzkurs gefallen."
+                grenzzeile = f"Ihr Grenzkurs:  {zahl(alarm['grenze'])} {waehrung}"
+                betreff = f"Kursalarm: {alarm['name']} unter {zahl(alarm['grenze'])} {waehrung}"
             text = (
-                f"Die Aktie {alarm['name']} ist unter Ihren Grenzkurs gefallen.\n\n"
+                f"{einleitung}\n\n"
                 f"ISIN:           {alarm['isin']}\n"
                 f"Börse:          {alarm.get('boerse') or '-'}\n"
                 f"Aktueller Kurs: {zahl(kurs)} {waehrung}\n"
-                f"Ihr Grenzkurs:  {zahl(alarm['grenze'])} {waehrung}\n"
+                f"{grenzzeile}\n"
                 f"Kurs vom:       {zeit or jetzt()}\n\n"
                 f"– Aktien-Alarm"
             )
             try:
-                mail_senden(daten["einstellungen"], f"Kursalarm: {alarm['name']} unter {zahl(alarm['grenze'])} {waehrung}", text)
+                mail_senden(daten["einstellungen"], betreff, text)
                 alarm["ausgeloest"] = True
                 alarm["ausgeloest_zeit"] = jetzt()
                 print(f"[{jetzt()}] E-Mail gesendet: {alarm['name']} bei {kurs}")
@@ -343,7 +472,10 @@ def _alle_pruefen():
         for a in aktuell["alarme"]:
             neu = nach_id.get(a["id"])
             if neu:
-                for feld in ("kurs", "waehrung", "kurs_zeit", "fehler", "ausgeloest", "ausgeloest_zeit"):
+                felder = ["kurs", "waehrung", "kurs_zeit", "fehler", "ausgeloest", "ausgeloest_zeit"]
+                if (a.get("art") or "kurs") in TIEF_ARTEN:
+                    felder += ["grenze", "tief_datum"]
+                for feld in felder:
                     if feld in neu:
                         a[feld] = neu[feld]
         aktuell["letzte_pruefung"] = jetzt()
@@ -441,41 +573,61 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/alarm":
             isin = str(k.get("isin", "")).strip().upper()
             markt = str(k.get("markt", "")).strip()
-            try:
-                grenze = kurs_lesen(k.get("grenze", ""))
-            except ValueError:
-                return self.senden(400, {"fehler": "Bitte einen gültigen Kurs eingeben."})
+            arten = [a for a in k.get("arten", ["kurs"]) if a == "kurs" or a in TIEF_ARTEN]
             if len(isin) != 12 or not markt:
                 return self.senden(400, {"fehler": "Bitte zuerst eine gültige ISIN suchen."})
+            if not arten:
+                return self.senden(400, {"fehler": "Bitte mindestens eine Benachrichtigung auswählen."})
+            grenze = None
+            if "kurs" in arten:
+                try:
+                    grenze = kurs_lesen(k.get("grenze", ""))
+                except ValueError:
+                    return self.senden(400, {"fehler": "Bitte einen gültigen Kurs eingeben."})
+            basis = {
+                "isin": isin,
+                "name": str(k.get("name") or isin),
+                "quelle": str(k.get("quelle") or "yahoo"),
+                "typ": str(k.get("typ") or ""),
+                "wert": str(k.get("wert") or ""),
+                "markt": markt,
+                "boerse": str(k.get("boerse") or ""),
+                "aktiv": True,
+                "ausgeloest": False,
+                "kurs": k.get("kurs"),
+                "waehrung": k.get("waehrung"),
+                "kurs_zeit": k.get("zeit") or jetzt(),
+            }
+            neue = []
+            if any(a in TIEF_ARTEN for a in arten):
+                try:
+                    hist_symbol = hist_symbol_finden(isin, basis["quelle"], markt, str(k.get("symbol") or ""),
+                                                     basis["waehrung"], basis["kurs"])
+                except Exception as e:  # noqa: BLE001
+                    return self.senden(400, {"fehler": str(e)})
+            for art in arten:
+                alarm = dict(basis, id=uuid.uuid4().hex[:10], art=art, grenze=grenze)
+                if art in TIEF_ARTEN:
+                    try:
+                        tief, datum = tief_ermitteln(hist_symbol, art)
+                    except Exception as e:  # noqa: BLE001
+                        return self.senden(400, {"fehler": "Tief konnte nicht ermittelt werden: " + str(e)})
+                    alarm.update(hist_symbol=hist_symbol, grenze=tief, tief_datum=datum.strftime("%d.%m.%Y"))
+                neue.append(alarm)
             with sperre:
                 daten = laden()
-                daten["alarme"].append({
-                    "id": uuid.uuid4().hex[:10],
-                    "isin": isin,
-                    "name": str(k.get("name") or isin),
-                    "quelle": str(k.get("quelle") or "yahoo"),
-                    "typ": str(k.get("typ") or ""),
-                    "wert": str(k.get("wert") or ""),
-                    "markt": markt,
-                    "boerse": str(k.get("boerse") or ""),
-                    "grenze": grenze,
-                    "aktiv": True,
-                    "ausgeloest": False,
-                    "kurs": k.get("kurs"),
-                    "waehrung": k.get("waehrung"),
-                    "kurs_zeit": k.get("zeit") or jetzt(),
-                })
+                daten["alarme"].extend(neue)
                 speichern(daten)
-            # sofort prüfen, falls der Kurs schon jetzt unter der Grenze liegt
+            # sofort prüfen, falls der Kurs schon jetzt darunter liegt
             threading.Thread(target=alle_pruefen, daemon=True).start()
-            return self.senden(200, {"ok": True})
+            return self.senden(200, {"ok": True, "anzahl": len(neue)})
 
         if self.path == "/api/alarm/aendern":
             with sperre:
                 daten = laden()
                 for a in daten["alarme"]:
                     if a["id"] == k.get("id"):
-                        if "grenze" in k:
+                        if "grenze" in k and (a.get("art") or "kurs") == "kurs":
                             try:
                                 a["grenze"] = kurs_lesen(k["grenze"])
                             except ValueError:

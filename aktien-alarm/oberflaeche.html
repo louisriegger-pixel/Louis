@@ -70,6 +70,16 @@ details[open] summary{margin-bottom:16px}
 h3{font:700 17px/1.2 var(--sans);margin:22px 0 12px}
 label.check{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;min-height:46px;align-self:end}
 label.check input{width:22px;height:22px;min-height:0;accent-color:var(--blue)}
+.found select{background:var(--card)}
+.f-titel{font-weight:600;font-size:14px;color:var(--soft);margin:16px 0 8px}
+.arten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
+label.art{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border-radius:12px;padding:10px 14px;min-height:50px;cursor:pointer;font-size:15px;border:2px solid transparent}
+label.art:has(input[type=checkbox]:checked){border-color:var(--red)}
+label.art.breit{grid-column:1/-1}
+label.art input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--red);flex:none;margin:0}
+label.art #grenze{width:130px;min-height:38px;padding:7px 10px;background:var(--fill)}
+.note{color:var(--soft);font-size:13px;margin-top:8px}
+.chip.art{background:color-mix(in srgb,var(--blue) 12%,var(--card));color:var(--blue)}
 .warn{color:var(--orange);font-weight:600}
 </style>
 </head>
@@ -92,10 +102,19 @@ label.check input{width:22px;height:22px;min-height:0;accent-color:var(--blue)}
     <div class="found" id="gefunden" hidden>
       <div class="name" id="gName"></div>
       <div class="meta"><span id="gIsin"></span> · aktuell <span class="preis" id="gKurs"></span> <span id="gZeit"></span> · Quelle: <span id="gQuelle"></span></div>
-      <form class="row" id="alarmForm">
+      <form id="alarmForm">
         <label class="f">Börsenplatz<select id="gBoerse"></select></label>
-        <label class="f">Benachrichtigen, wenn Kurs unter …<input id="grenze" inputmode="decimal" placeholder="z. B. 95,50" required></label>
-        <button class="btn main r">Benachrichtigen</button>
+        <div class="f-titel">Benachrichtigen, wenn …</div>
+        <div class="arten">
+          <label class="art breit"><input type="checkbox" value="kurs" checked><span>der Kurs unter</span>
+            <input id="grenze" inputmode="decimal" placeholder="z. B. 95,50"><span id="gWaehrung"></span><span>fällt</span></label>
+          <label class="art"><input type="checkbox" value="tief100"><span>ein neues <b>100-Tage-Tief</b> erreicht ist</span></label>
+          <label class="art"><input type="checkbox" value="tief200"><span>ein neues <b>200-Tage-Tief</b> erreicht ist</span></label>
+          <label class="art"><input type="checkbox" value="tief1j"><span>ein neues <b>1-Jahres-Tief</b> erreicht ist</span></label>
+          <label class="art"><input type="checkbox" value="tief2j"><span>ein neues <b>2-Jahres-Tief</b> erreicht ist</span></label>
+        </div>
+        <div id="tiefInfo" class="note">Tiefs werden aus den Tagestiefs der Vergangenheit berechnet (ohne heute); 100/200 Tage = Handelstage.</div>
+        <div class="row" style="margin-top:14px"><button class="btn main r" id="alarmBtn">Benachrichtigen</button></div>
       </form>
     </div>
   </section>
@@ -152,6 +171,7 @@ const $ = id => document.getElementById(id);
 const fmt = (x, w) => x == null ? "–" : x.toLocaleString("de-DE", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + (w ? " " + w : "");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let gefunden = null;
+const TIEF = {tief100: "100-Tage-Tief", tief200: "200-Tage-Tief", tief1j: "1-Jahres-Tief", tief2j: "2-Jahres-Tief"};
 
 async function api(pfad, daten) {
   const opt = daten === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(daten)};
@@ -181,6 +201,7 @@ $("suchForm").onsubmit = async e => {
     $("gefunden").hidden = false;
     meldung($("suchMsg"), "");
     $("grenze").focus();
+    $("alarmForm").querySelectorAll("input[type=checkbox]").forEach((c, i) => c.checked = i === 0);
   } catch (err) { meldung($("suchMsg"), err.message, "err"); }
   $("suchBtn").disabled = false;
 };
@@ -188,33 +209,42 @@ function zeigeMarkt() {
   const m = gefunden.maerkte[+$("gBoerse").value];
   $("gKurs").textContent = fmt(m.kurs, m.waehrung);
   $("gZeit").textContent = m.zeit ? "(Stand " + m.zeit + ")" : "";
+  $("gWaehrung").textContent = m.waehrung;
 }
 $("gBoerse").onchange = zeigeMarkt;
 $("alarmForm").onsubmit = async e => {
   e.preventDefault();
   const m = gefunden.maerkte[+$("gBoerse").value];
+  const arten = [...$("alarmForm").querySelectorAll("input[type=checkbox]:checked")].map(c => c.value);
+  if (!arten.length) return meldung($("suchMsg"), "Bitte mindestens eine Benachrichtigung ankreuzen.", "err");
+  if (arten.includes("kurs") && !$("grenze").value.trim()) { $("grenze").focus(); return meldung($("suchMsg"), "Bitte den Grenzkurs eintragen – oder das Häkchen dort entfernen.", "err"); }
+  $("alarmBtn").disabled = true;
+  meldung($("suchMsg"), arten.some(a => a !== "kurs") ? "Lade Kursverlauf und richte Alarm ein …" : "Speichere …");
   try {
-    await api("/api/alarm", {isin: gefunden.isin, name: gefunden.name, quelle: gefunden.quelle, typ: gefunden.typ, wert: gefunden.wert,
-      markt: m.code, boerse: m.boerse, grenze: $("grenze").value, kurs: m.kurs, waehrung: m.waehrung, zeit: m.zeit});
+    const j = await api("/api/alarm", {isin: gefunden.isin, name: gefunden.name, quelle: gefunden.quelle, typ: gefunden.typ, wert: gefunden.wert,
+      symbol: gefunden.symbol, markt: m.code, boerse: m.boerse, grenze: $("grenze").value, arten, kurs: m.kurs, waehrung: m.waehrung, zeit: m.zeit});
     $("gefunden").hidden = true; $("isin").value = ""; $("grenze").value = "";
-    meldung($("suchMsg"), "Alarm gespeichert. Sie bekommen eine E-Mail, sobald der Kurs darunter fällt.", "ok");
-    laden();
+    meldung($("suchMsg"), (j.anzahl > 1 ? j.anzahl + " Alarme" : "Alarm") + " gespeichert. Sie bekommen eine E-Mail, sobald es so weit ist.", "ok");
+    laden(); setTimeout(laden, 4000);
   } catch (err) { meldung($("suchMsg"), err.message, "err"); }
+  $("alarmBtn").disabled = false;
 };
+$("grenze").oninput = () => { $("alarmForm").querySelector("input[value=kurs]").checked = $("grenze").value.trim() !== ""; };
 
 // ---------- Liste
 function zeile(a) {
   const status = !a.aktiv ? `<span class="chip pause">pausiert</span>`
     : a.ausgeloest ? `<span class="chip aus">ausgelöst ${esc(a.ausgeloest_zeit || "")}</span>`
     : `<span class="chip aktiv">wartet</span>`;
-  const abstand = a.kurs != null ? ((a.kurs / a.grenze - 1) * 100) : null;
+  const tief = TIEF[a.art];
+  const abstand = a.kurs != null && a.grenze ? ((a.kurs / a.grenze - 1) * 100) : null;
   return `<li data-id="${esc(a.id)}">
     <div><div class="a-name">${esc(a.name)}</div>
       <div class="a-sub">${esc(a.isin)} · ${esc(a.boerse || a.symbol)}${a.kurs_zeit ? " · Stand " + esc(a.kurs_zeit) : ""}</div></div>
     <div class="a-kurs"><b>${fmt(a.kurs, a.waehrung)}</b>
-      <small>Grenze ${fmt(a.grenze, a.waehrung)}${abstand != null ? ` · ${abstand >= 0 ? "+" : ""}${abstand.toFixed(1).replace(".", ",")} %` : ""}</small></div>
-    <div class="a-aktionen">${status}
-      <button class="btn small" data-tat="grenze">Grenze ändern</button>
+      <small>${tief ? `${tief} ${fmt(a.grenze, a.waehrung)}${a.tief_datum ? " vom " + esc(a.tief_datum) : ""}` : "Grenze " + fmt(a.grenze, a.waehrung)}${abstand != null ? ` · ${abstand >= 0 ? "+" : ""}${abstand.toFixed(1).replace(".", ",")} %` : ""}</small></div>
+    <div class="a-aktionen"><span class="chip art">${tief ? "neues " + tief : "Kurs unter Grenze"}</span>${status}
+      ${tief ? "" : `<button class="btn small" data-tat="grenze">Grenze ändern</button>`}
       ${a.ausgeloest ? `<button class="btn small g" data-tat="reset">Wieder scharf schalten</button>` : ""}
       <button class="btn small o" data-tat="pause">${a.aktiv ? "Pausieren" : "Fortsetzen"}</button>
       <button class="btn small r" data-tat="loeschen">Löschen</button></div>
