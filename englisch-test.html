@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English practice test</title>
+<meta name="claude:search" content="Ein digitaler Englisch-Übungstest mit 50 Multiple-Choice-Fragen in vier Teilen: Expression, Reading, Structure und Vocabulary. Man klickt eine von fünf Antworten an; sie wird rot oder grün und zeigt eine kurze Begründung auf Thailändisch. Daneben füllt sich ein blauer Antwortbogen mit Kreisen, am Ende gibt es Punkte von 100 und die Fehler zum Wiederholen. Auch: Quiz, Mock Exam, Prüfungstrainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0b1230);--ink:light-dark(#10173a,#eef1ff);--soft:light-dark(#4a5380,#aab4e0);
+--blue:light-dark(#1f3fc4,#8fa6ff);--band:light-dark(#1f3fc4,#16247a);--tint:light-dark(#e9edff,#17214f);--line:light-dark(#b9c4f5,#33418a);
+--card:light-dark(#fff,#111a40);--pencil:#ffc31f;--mark:light-dark(#ffe48a,#6b5200);
+--ok:light-dark(#0b7a3b,#4fd98a);--okbg:light-dark(#dcf6e5,#0d3a26);--no:light-dark(#c4161c,#ff8a88);--nobg:light-dark(#ffe3e2,#4a1420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Sarabun,"Noto Sans Thai",Thonburi,"Leelawadee UI",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pencil);outline-offset:2px}
+.in{max-width:1280px;margin:0 auto;padding-inline:max(16px,3vw)}
+header{background:var(--band);color:#fff}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-top:18px}
+h1{font-weight:800;font-size:clamp(28px,4.4vw,42px);line-height:1.05;margin:0;letter-spacing:-.01em}
+.top p{margin:4px 0 0;line-height:1.35}
+.score{text-align:right;flex:none;line-height:1.2}
+.score b{font-size:clamp(28px,4.4vw,42px);font-weight:800;line-height:1}
+.score span{display:block;font-size:15px;margin-top:4px}
+.track{position:relative;height:30px;margin-top:8px}
+.track::before,.track i{content:"";position:absolute;left:0;bottom:7px;height:4px;border-radius:2px;background:#ffffff40;width:100%}
+.track i{background:var(--pencil);width:var(--p);transition:width .4s}
+.track svg{position:absolute;bottom:7px;left:min(var(--p),calc(100% - 74px));width:74px;height:28px;transition:left .4s}
+nav{display:flex;gap:4px;padding-top:6px}
+nav button{flex:1 1 0;min-height:48px;border:0;border-radius:10px 10px 0 0;background:#ffffff1f;color:#fff;font-weight:600;font-size:clamp(13px,2.1vw,17px);line-height:1.2;padding:6px 2px}
+nav button small{display:block;font-weight:500;font-size:13px}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink);font-weight:700}
+main{display:grid;gap:26px;padding-block:22px 48px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){main{grid-template-columns:minmax(0,1fr) 236px}}
+@media(min-width:1120px){main{grid-template-columns:minmax(0,1fr) 264px;gap:34px}.work.two{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:30px;align-items:start}.work.two .q{position:sticky;top:14px}}
+.hint{margin:0 0 12px;color:var(--soft)}
+/* Texte */
+.text{border:2px solid var(--blue);border-radius:6px;background:var(--card);margin-bottom:20px;position:relative}
+.text h2{margin:0;padding:10px 16px;font-size:20px;line-height:1.3;background:var(--tint);border-bottom:2px solid var(--blue)}
+.text h2 small{display:block;font-weight:500;font-size:14px;color:var(--soft)}
+.body{padding:10px 16px 14px}
+.body p{margin:0 0 .7em}.body p:last-child{margin:0}
+@media(max-width:1119px){.text:not(.pic) .body{max-height:min(46vh,430px);overflow-y:auto;position:relative}}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:1px 2px}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px}
+dt{font-weight:700;color:var(--blue)}dd{margin:0}
+@media(max-width:560px){dl{display:block}dd{margin-bottom:8px}dt{line-height:1.3}}
+.gap{display:inline-block;min-width:74px;text-align:center;border-bottom:2px solid var(--blue);font-weight:700;line-height:1.35;padding:0 6px;color:var(--blue)}
+.gap.now{background:var(--pencil);color:#10173a;border-color:#10173a;border-radius:4px 4px 0 0}
+.gap.done{color:var(--ok);border-color:var(--ok)}
+/* Frage */
+.stem{font-size:clamp(19px,2.4vw,22px);line-height:1.5;font-weight:600;margin:0 0 14px;display:flex;gap:12px}
+.stem>b{flex:none;font-weight:800;font-size:1.5em;line-height:1;color:var(--blue);padding-top:.08em}
+.opts{display:grid;gap:9px}
+.opt{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 12px;align-items:center;text-align:left;width:100%;min-height:52px;padding:8px 14px 8px 10px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-size:18px;line-height:1.4}
+.opt{scroll-margin:12px 0 88px}
+.opt:hover:not([aria-disabled=true]){border-color:var(--blue);background:var(--tint)}
+.opt[aria-disabled=true]{cursor:default}
+.bub{width:34px;height:34px;border-radius:50%;border:2px solid var(--blue);color:var(--blue);display:grid;place-items:center;font-weight:700;font-size:16px;line-height:1}
+.why{grid-column:2;font-size:17px;line-height:1.6;padding:3px 0 4px}
+.why b{display:block;font-size:18px}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.ok .bub{background:var(--ok);border-color:var(--ok);color:var(--bg)}.opt.ok .why b{color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}.opt.no .bub{background:var(--no);border-color:var(--no);color:var(--bg)}.opt.no .why b{color:var(--no)}
+.opt.ok>span:nth-child(2){font-weight:700}
+.opt.pop{animation:pop .28s}
+@keyframes pop{40%{transform:scale(1.015)}}
+.again{margin:12px 0 0;color:var(--soft)}
+.bar{display:flex;gap:8px;margin-top:16px;padding-block:10px;position:sticky;bottom:0;background:var(--bg);z-index:2}
+.btn{min-height:48px;padding:6px 16px;border-radius:10px;border:2px solid var(--blue);background:var(--card);color:var(--blue);font-weight:700;line-height:1.2}
+.btn:hover:not(:disabled){background:var(--tint)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.main{background:var(--pencil);border-color:var(--pencil);color:#10173a;margin-left:auto}
+.btn.main:hover{filter:brightness(1.06);background:var(--pencil)}
+/* Antwortbogen */
+aside h2{font-size:18px;line-height:1.25;margin:0 0 8px}aside h2 span{font-weight:500;color:var(--soft);display:block;font-size:15px}
+.sheet{border:2px solid var(--blue);border-radius:6px;background:var(--card);padding:8px 6px 8px 16px;display:grid;grid-template-columns:1fr 1fr;gap:0 8px;position:relative;grid-auto-flow:column;grid-template-rows:repeat(25,auto)}
+.sheet::before{content:"";position:absolute;left:4px;top:12px;bottom:12px;width:7px;background:repeating-linear-gradient(var(--ink) 0 4px,transparent 4px 12px)}
+.r{display:flex;align-items:center;gap:3px;border:0;border-radius:4px;background:none;padding:0 3px;height:23px}
+.r:nth-child(odd){background:var(--tint)}
+.r b{width:20px;font-size:13px;font-weight:600;text-align:right;margin-right:3px;line-height:1}
+.r i{flex:0 1 14px;aspect-ratio:1;border-radius:50%;border:1.5px solid var(--blue);opacity:.75}
+.r i.ok{background:var(--ok);border-color:var(--ok);opacity:1}
+.r i.late{border:3.5px solid var(--ok);opacity:1}
+.r i.no{border-color:var(--no);opacity:1;background:linear-gradient(45deg,transparent 40%,var(--bg) 40% 60%,transparent 60%),var(--no)}
+.r[aria-current=true]{background:var(--pencil);color:#10173a}.r[aria-current=true] b{font-weight:800}
+.r[aria-current=true] i{border-color:#10173a}.r[aria-current=true] i.ok,.r[aria-current=true] i.late{border-color:#0b7a3b}.r[aria-current=true] i.no{border-color:#c4161c}
+.r:hover{outline:2px solid var(--blue)}
+aside .btn{width:100%;margin-top:10px}
+@media(max-width:759px){.r{height:40px;gap:5px}.r i{flex-basis:19px}.r b{font-size:15px;width:22px}}
+/* Ergebnis */
+.res h2{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:0 0 6px;font-weight:800}
+.res h3{font-size:21px;margin:28px 0 10px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;margin-top:14px}
+.prow b:last-of-type{font-variant-numeric:tabular-nums}
+.prow div{grid-column:1/-1;height:20px;border-radius:4px;background:var(--tint);overflow:hidden}
+.prow div i{display:block;height:100%;background:var(--ok)}
+.miss{display:grid;gap:8px}
+.miss button{display:flex;gap:12px;text-align:left;border:2px solid var(--no);background:var(--nobg);border-radius:10px;padding:8px 14px;min-height:48px;align-items:center;line-height:1.4}
+.miss strong{display:block}
+.miss b{flex:none;font-size:20px;color:var(--no);min-width:28px}
+.res .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.res .btn.main{margin-left:0}
+/* Poster */
+.poster{container-type:inline-size;background:#fff;color:#14213d;border-radius:0 0 4px 4px;line-height:1.35}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:#14549c}
+.steps div,.rem div{background:#fff;padding:10px 10px 12px;font-size:15px}
+.steps svg{width:100%;max-width:150px;display:block;margin:0 auto 6px}
+.steps b{display:block;font-size:17px;color:#14549c}
+.rem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:#c9d6ea;border-top:2px solid #14549c}
+.rem div{text-align:center;padding:10px 6px}.rem svg{width:56px;display:block;margin:0 auto 5px}
+.poster h4{margin:0;background:#14549c;color:#fff;padding:7px 12px;font-size:16px}
+.poster .hit{background:#ffe48a!important}
+@container(max-width:520px){.steps,.rem{grid-template-columns:1fr 1fr}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+ <div class="top"><div><h1>English practice test</h1><p>คลิกคำตอบที่คิดว่าถูก แล้วอ่านเหตุผล</p></div>
+ <div class="score" id="score"></div></div>
+ <div class="track" id="track"><i></i><svg viewBox="0 0 74 28" aria-hidden="true"><g transform="rotate(-18 2 26)"><path d="M2 26l12-5v10z" fill="#f3d3a4"/><path d="M2 26l5-2v4z" fill="#10173a"/><path d="M14 21h44v5H14z" fill="#ffd65c"/><path d="M14 26h44v5H14z" fill="#e8a500"/><path d="M58 21h6v10h-6z" fill="#cfd6ea"/><path d="M64 21h5a3 3 0 013 3v4a3 3 0 01-3 3h-5z" fill="#ff8d9b"/></g></svg></div>
+ <nav id="tabs" aria-label="Parts"></nav>
+</div></header>
+<main class="in">
+ <div id="work"></div>
+ <aside><h2>Answer sheet <span>กระดาษคำตอบ คลิกเพื่อไปที่ข้อนั้น</span></h2>
+ <div class="sheet" id="sheet"></div>
+ <button class="btn" id="toResult">Results · ผลคะแนน</button>
+ <button class="btn" id="reset">Start again · เริ่มใหม่</button></aside>
+</main>
+<div class="sr" aria-live="polite" id="live"></div>
+<script>
+{
+/* ---------- Inhalt ----------
+   Bei jeder Frage steht die RICHTIGE Antwort an erster Stelle; die App mischt die Reihenfolge selbst.
+   Aufbau einer Antwort: [englischer Text, kurze Begründung auf Thailändisch] */
+const PARTS=[
+ {name:"Expression",th:"บทสนทนา",from:1,to:10,pts:1.6,hint:"อ่านบทสนทนา แล้วเลือกคำตอบที่เหมาะที่สุด"},
+ {name:"Reading",th:"การอ่าน",from:11,to:25,pts:2.4,hint:"อ่านเนื้อเรื่อง แล้วเลือกคำตอบที่ถูกต้อง"},
+ {name:"Structure",th:"ไวยากรณ์",from:26,to:40,pts:2.2,hint:"เลือกคำตอบที่ถูกหลักไวยากรณ์"},
+ {name:"Vocabulary",th:"คำศัพท์",from:41,to:50,pts:1.5,hint:""}
+];
+const DIALOGS=[
+ {ids:[1,2,3],title:"At the railway station",lines:[
+  ["Station officer","I'm sorry, but the train to Chiang Mai has been cancelled {1}."],
+  ["Passenger","Oh no! Is there another train today?"],
+  ["Station officer","Yes, the next one leaves at 6 p.m. I can {2} your ticket for free."],
+  ["Passenger","That's very kind of you. Which platform does it leave from?"],
+  ["Station officer","Platform 4. {3} at least fifteen minutes before it leaves."]]},
+ {ids:[4,5,6],title:"A librarian talks to a student",lines:[
+  ["Librarian","Excuse me. You {4}, and other people are trying to read."],
+  ["Student","I'm so sorry. I didn't notice that we were so loud."],
+  ["Librarian","You {5} in the library so that everyone can concentrate."],
+  ["Student","I understand. I promise it won't {6} again."],
+  ["Librarian","Thank you. There is a group room upstairs if you want to talk."]]},
+ {ids:[7,8],title:"Two classmates before a singing contest",lines:[
+  ["Nina","I'm so nervous about the singing contest. My hands are shaking!"],
+  ["Ken","{7}! You've practised every day, and everyone loves your voice."],
+  ["Nina","Thanks, but what if I forget the words?"],
+  ["Ken","Just keep singing and don't {8}. I'll be in the front row!"]]},
+ {ids:[9,10],title:"Two friends are planning their weekend",lines:[
+  ["Tom","The weather will be perfect on Saturday. {9} go to the beach?"],
+  ["Lisa","I'd love to! I've studied for exams all month, so I really need to {10}."],
+  ["Tom","Great! Let's take the early bus so we can stay there all day."]]}
+];
+const TEXTS=[
+ {ids:[11,12],poster:true,title:"Earthquake Safety at School"},
+ {ids:[13,14],title:"A Thai Taekwondo Champion",paras:[
+  "Panipak Wongpattanakit, whose nickname is Tennis, is one of the most successful athletes in Thailand. She comes from Surat Thani and started taekwondo when she was a child. In 2016, she won a bronze medal at the Olympic Games in Rio de Janeiro.",
+  "Five years later, she won the gold medal in Tokyo. She was losing in the final, but she scored again in the last seconds of the match. In 2024, she won gold in Paris too. She became the first Thai athlete to win two Olympic gold medals. After that, she said that she would stop competing.",
+  "Taekwondo needs more than strong legs. Athletes must be fast, know the rules, and study how their opponents fight. A match can change in a few seconds, so they also have to stay calm and think clearly, even when they are losing.",
+  "Panipak's story shows that success needs time. She trained for many years, listened to her coach, and learned from her defeats. Young people can use the same habits at school, in music, or in any other hobby."]},
+ {ids:[15,16,17],title:"Staying Safe During a Flood",paras:[
+  "Some towns in Thailand are flooded almost every rainy season. A flood can begin slowly, but sometimes the water rises within a few hours. Families who prepare early are usually much safer than those who wait.",
+  "Before a flood, families should listen to weather reports and pack a small emergency bag. It should contain drinking water, dry food, a torch, medicine, and important papers in a plastic bag. Valuable things should be moved upstairs or to another high place.",
+  "If water begins to enter the house, an adult should turn off the electricity because water and electricity together can kill people. Children should never touch a plug or a switch while they are standing in water. They should not play or swim in flood water either. It may look calm, but it can hide deep holes, broken glass, or snakes.",
+  "Sometimes officials tell people to leave their homes. In that case, families should go immediately to a shelter on higher ground, such as a school or a temple. There they can sleep and get food until the water goes down. They should not walk or drive through moving water. Even water that only reaches a person's knees can make them fall.",
+  "After the flood, people should wait until officials say it is safe before they return home."]},
+ {ids:[18,19,20],title:"How Students Can Use Their Phones Wisely",paras:[
+  "Many students use their phones every day to talk to friends, watch videos, play games, or find information for homework. A phone can be a very helpful tool, but using it too much can cause problems. Some students sleep badly, get headaches, or find it hard to concentrate in class.",
+  "One good way to control phone use is to set a time limit. Many phones can show how many minutes you spend on each app. When you see the real number, it is easier to decide what to change. It also helps to turn off notifications while studying, because every sound or message interrupts your thinking.",
+  "Videos and games are designed to keep people watching and playing. For this reason, it is easy to lose track of time and go to bed much later than planned. Keeping the phone outside the bedroom at night can help students fall asleep faster.",
+  "Finally, students should make time for activities without a screen, such as sports, music, reading, or eating with their family. Phones are not bad, and nobody has to stop using them completely. The goal is to control the phone instead of letting the phone control you."]},
+ {ids:[21,22,23,24,25],title:"Police Stop an Online Ticket Scam",note:"เรื่องสมมติ แต่งขึ้นเพื่อฝึกอ่าน",paras:[
+  "Last month, police arrested a 34-year-old man who was suspected of selling fake concert tickets on the internet. According to investigators, more than 200 people had paid him for tickets to a popular music show. On the day of the concert, their tickets did not work, and they could not enter the hall.",
+  "Police said the man had created a website that looked almost the same as the website of a real ticket company. He asked customers to pay quickly because \"only a few tickets were left.\" After they paid, he sent them false tickets and stopped answering their messages.",
+  "Officers searched the man's house and confiscated three computers, eight phones, and 400,000 baht in cash. They also questioned a 29-year-old woman because some of the money had been sent to her bank account.",
+  "The case worried many parents because most of the victims were teenagers. Some of them had saved their pocket money for months. One 15-year-old student said that the price was much lower than normal, but she had not thought that this was strange.",
+  "This was not the first case of this kind. Police have warned the public about fake websites many times. They advise people to buy only from official websites, to be careful with prices that seem too good to be true, and never to send money in a hurry. Police are still looking for other people who may have helped the man."]}
+];
+const Q={
+1:{o:[["due to heavy flooding","due to + คำนาม แปลว่า “เนื่องจาก” น้ำท่วมหนักเป็นเหตุผลที่ทำให้ต้องยกเลิกรถไฟ"],
+ ["due to sunny weather","แปลว่า “เนื่องจากแดดออก” อากาศดีไม่ใช่เหตุผลที่ต้องยกเลิกรถไฟ"],
+ ["because heavy flooding","because ต้องตามด้วยประโยค (ประธาน + กริยา) ถ้าตามด้วยคำนามต้องใช้ because of หรือ due to"],
+ ["for six hours","for six hours บอกว่า “นานหกชั่วโมง” ใช้กับ delayed (ล่าช้า) ไม่ใช้กับ cancelled (ยกเลิก)"],
+ ["until the platform","until ใช้กับเวลา แปลว่า “จนกระทั่ง” ใช้กับ platform (ชานชาลา) ไม่ได้"]]},
+2:{o:[["change","change your ticket แปลว่า “เปลี่ยนตั๋ว” ให้ไปขบวนใหม่ ตรงกับสถานการณ์"],
+ ["charge","charge แปลว่า “คิดเงิน” เขียนคล้าย change แต่ความหมายต่างกัน และขัดกับ for free (ฟรี)"],
+ ["lose","lose แปลว่า “ทำหาย” เจ้าหน้าที่ไม่ได้จะทำตั๋วหาย"],
+ ["miss","miss แปลว่า “พลาด” ใช้กับ miss the train (ตกรถไฟ) ไม่ใช้กับ ticket แบบนี้"],
+ ["tear","tear แปลว่า “ฉีก” ฉีกตั๋วแล้วไม่ช่วยผู้โดยสาร"]]},
+3:{o:[["Please be there","เป็นคำขอร้องอย่างสุภาพ “กรุณาไปอยู่ที่นั่น” อย่างน้อย 15 นาทีก่อนรถออก"],
+ ["Don't be there","แปลว่า “อย่าไปอยู่ที่นั่น” ความหมายตรงข้าม ผู้โดยสารจะตกรถไฟ"],
+ ["We were there","were เป็นอดีต แต่รถไฟยังไม่ออก และเจ้าหน้าที่กำลังแนะนำผู้โดยสาร"],
+ ["Please behave","behave แปลว่า “ประพฤติตัวดี” ไม่เกี่ยวกับการไปรอรถไฟ"],
+ ["It departs","depart แปลว่า “ออกเดินทาง” เหมือน leave รถไฟจะออกก่อนที่มันจะออกไม่ได้"]]},
+4:{o:[["are talking too loudly","นักเรียนตอบว่า we were so loud จึงต้องเป็น “พูดเสียงดังเกินไป” และ talk ขยายด้วย adverb คือ loudly"],
+ ["are reading too quietly","อ่านเงียบ ๆ ไม่รบกวนใคร และขัดกับคำว่า loud ในประโยคถัดไป"],
+ ["are talking too quiet","quiet แปลว่า “เงียบ” ความหมายตรงข้าม และหลัง talk ต้องใช้ adverb ไม่ใช่ adjective"],
+ ["returned the book late","แปลว่า “คืนหนังสือช้า” ไม่ได้รบกวนคนที่กำลังอ่านหนังสือ"],
+ ["didn't bring your card","แปลว่า “ไม่ได้เอาบัตรมา” ไม่เกี่ยวกับเสียงดัง (loud)"]]},
+5:{o:[["must keep quiet","must + กริยาช่อง 1 บอกกฎที่ต้องทำ keep quiet แปลว่า “อยู่เงียบ ๆ” เพื่อให้ทุกคนมีสมาธิ"],
+ ["must be noisy","noisy แปลว่า “เสียงดัง” ถ้าเสียงดังคนอื่นจะไม่มีสมาธิ"],
+ ["must to keep quiet","หลัง must ไม่ใช้ to ต้องเป็น must keep"],
+ ["mustn't keep quiet","mustn't แปลว่า “ห้าม” จึงกลายเป็น “ห้ามเงียบ” ความหมายตรงข้าม"],
+ ["can shout","shout แปลว่า “ตะโกน” ในห้องสมุดทำไม่ได้"]]},
+6:{o:[["happen","It won't happen again เป็นสำนวน แปลว่า “จะไม่เกิดขึ้นอีก” ใช้ตอนขอโทษและสัญญา"],
+ ["be happened","happen ไม่ใช้ในรูปถูกกระทำ (passive) จึงไม่มี be happened"],
+ ["happening","หลัง won't (will not) ต้องเป็นกริยาช่อง 1 ไม่เติม -ing"],
+ ["mistake","mistake แปลว่า “ความผิดพลาด” ส่วนใหญ่ใช้เป็นคำนาม พูดว่า it won't mistake ไม่ได้"],
+ ["stop","it won't stop again แปลว่า “มันจะไม่หยุดอีก” ไม่ใช่คำสัญญาว่าจะไม่เสียงดัง"]]},
+7:{o:[["Break a leg","เป็นสำนวน แปลว่า “ขอให้โชคดี” ใช้ก่อนขึ้นแสดงบนเวที ไม่ได้แปลว่าขาหักจริง ๆ"],
+ ["Break your leg","สำนวนต้องใช้ a leg เท่านั้น break your leg แปลว่า “ทำขาตัวเองหัก” จริง ๆ"],
+ ["Hit the road","เป็นสำนวน แปลว่า “ออกเดินทาง” ไม่ใช่คำอวยพร"],
+ ["Hit the books","เป็นสำนวน แปลว่า “ตั้งใจอ่านหนังสือเรียน” นีน่าจะร้องเพลง ไม่ได้จะสอบ"],
+ ["It serves you right","แปลว่า “สมน้ำหน้า” ไม่ใช่คำให้กำลังใจ"]]},
+8:{o:[["give up","give up แปลว่า “ยอมแพ้” don't give up = “อย่ายอมแพ้” เข้ากับ keep singing (ร้องต่อไป)"],
+ ["give away","give away แปลว่า “แจกให้ฟรี” ไม่เข้ากับเรื่องร้องเพลง"],
+ ["give back","give back แปลว่า “คืนของ” ไม่มีของที่ต้องคืน"],
+ ["get up","get up แปลว่า “ลุกขึ้น / ตื่นนอน” ไม่เข้ากับสถานการณ์"],
+ ["grow up","grow up แปลว่า “โตเป็นผู้ใหญ่” ไม่เข้ากับสถานการณ์"]]},
+9:{o:[["Why don't we","Why don't we + กริยาช่อง 1 ใช้ชวน แปลว่า “พวกเราไป...กันไหม”"],
+ ["Why we don't","เรียงคำผิด ในคำถามต้องเอา don't ไว้หน้าประธาน เป็น Why don't we"],
+ ["How about","How about ต้องตามด้วยกริยาเติม -ing เช่น How about going"],
+ ["Let's to","หลัง Let's ใช้กริยาช่อง 1 ทันที ไม่มี to"],
+ ["Would you like","Would you like ต้องตามด้วย to เช่น Would you like to go"]]},
+10:{o:[["take a break","take a break แปลว่า “พักผ่อน” เพราะลิซ่าเรียนหนักมาทั้งเดือน"],
+ ["take a brake","brake แปลว่า “เบรกรถ” ออกเสียงเหมือน break แต่สะกดและความหมายต่างกัน"],
+ ["break down","break down แปลว่า “พัง / เสีย” เช่น รถเสีย ไม่ใช่พักผ่อน"],
+ ["take a test","take a test แปลว่า “ทำข้อสอบ” ลิซ่าเพิ่งเรียนหนักมา จึงอยากพักมากกว่า"],
+ ["take a seat","take a seat แปลว่า “นั่งลง” ไม่ใช่เหตุผลที่จะไปทะเล"]]},
+
+11:{s:"What should students do while the ground is shaking?",ev:"s2",o:[["Get under a strong desk and hold on to it.","ขั้นที่ 2 และ 3 บอกให้หลบใต้โต๊ะที่แข็งแรง แล้วจับโต๊ะไว้จนกว่าจะหยุดสั่น"],
+ ["Run down the stairs as fast as possible.","โปสเตอร์บอกว่า Do not run or push ห้ามวิ่งหรือผลักกัน"],
+ ["Stand near a window and look outside.","โปสเตอร์บอกว่า Stay away from windows ให้อยู่ห่างจากหน้าต่าง"],
+ ["Take the lift to the ground floor.","โปสเตอร์บอกว่า Do not use the lift ห้ามใช้ลิฟต์"],
+ ["Walk to the open field immediately.","ออกไปที่สนามเป็นขั้นที่ 4 ต้องรอให้หยุดสั่นและครูบอกว่าปลอดภัยก่อน"]]},
+12:{s:"According to the poster, what should students do when they are outside?",ev:"r4",o:[["Stay with their class so that the teacher can count them.","โปสเตอร์บอกว่า Stay with your class. Your teacher will count everyone."],
+ ["Go back to the classroom for their school bags.","โปสเตอร์ไม่ได้บอกให้กลับไปเอากระเป๋า การกลับเข้าตึกอันตราย"],
+ ["Go home without telling anyone.","ต้องอยู่กับเพื่อนในห้อง ถ้ากลับบ้านเอง ครูจะนับจำนวนไม่ครบ"],
+ ["Look for a strong desk to hide under.","การหลบใต้โต๊ะใช้ตอนอยู่ในห้องและพื้นกำลังสั่น ไม่ใช่ตอนอยู่ข้างนอก"],
+ ["Stand close to the school building.","ต้องไปที่ open field (สนามโล่ง) เพราะใกล้ตึกอาจมีของตกใส่"]]},
+13:{s:"According to the passage, what did Panipak achieve?",ev:"She became the first Thai athlete to win two Olympic gold medals.",o:[["She won gold medals at two Olympic Games.","เนื้อเรื่องบอกว่าเธอได้เหรียญทองที่โตเกียวและปารีส รวมเป็นสองเหรียญทอง"],
+ ["She won a gold medal in Rio de Janeiro.","ที่ริโอปี 2016 เธอได้ bronze medal (เหรียญทองแดง) ไม่ใช่เหรียญทอง"],
+ ["She never lost a match in her life.","เนื้อเรื่องบอกว่า learned from her defeats (เรียนรู้จากความพ่ายแพ้) แปลว่าเธอเคยแพ้"],
+ ["She became the coach of the Thai team.","เนื้อเรื่องบอกว่าเธอฟังโค้ช ไม่ได้บอกว่าเธอเป็นโค้ช"],
+ ["She was the first Thai to join the Olympics.","เธอเป็นคนไทยคนแรกที่ได้ “สองเหรียญทอง” ไม่ใช่คนแรกที่ไปแข่งโอลิมปิก"]]},
+14:{s:"What is especially important when a match changes in a few seconds?",ev:"A match can change in a few seconds, so they also have to stay calm and think clearly, even when they are losing.",o:[["Staying calm and thinking clearly","เนื้อเรื่องบอกว่า stay calm and think clearly คือ ใจเย็นและคิดให้ชัดเจน"],
+ ["Having the strongest legs","เนื้อเรื่องบอกว่า needs more than strong legs คือ ขาแข็งแรงอย่างเดียวไม่พอ"],
+ ["Changing the rules of the match","นักกีฬาต้องรู้กฎ (know the rules) ไม่ใช่เปลี่ยนกฎ"],
+ ["Stopping the match to rest","เนื้อเรื่องไม่ได้พูดถึงการหยุดพักระหว่างแข่ง"],
+ ["Asking the opponent for help","opponent แปลว่า “คู่ต่อสู้” คู่ต่อสู้ไม่ช่วยเรา"]]},
+15:{s:"Why should an adult turn off the electricity when water enters the house?",ev:"an adult should turn off the electricity because water and electricity together can kill people",o:[["Water and electricity together are deadly.","deadly = can kill people น้ำกับไฟฟ้ารวมกันอันตรายถึงชีวิต"],
+ ["It makes the water go down faster.","การปิดไฟไม่ทำให้น้ำลดเร็วขึ้น และเนื้อเรื่องไม่ได้บอกแบบนี้"],
+ ["The family needs to save money.","เหตุผลคือความปลอดภัย ไม่ใช่การประหยัดเงิน"],
+ ["Lights in the house attract snakes.","เนื้อเรื่องพูดถึงงูในน้ำท่วม แต่ไม่ได้บอกว่าไฟทำให้งูเข้ามา"],
+ ["Children need the plugs for their phones.","ตรงข้ามกัน เนื้อเรื่องบอกว่าเด็กห้ามแตะปลั๊กไฟขณะยืนในน้ำ"]]},
+16:{s:"What should families do when officials tell them to leave their homes?",ev:"families should go immediately to a shelter on higher ground, such as a school or a temple",o:[["Go to a safe place on higher ground at once.","at once = immediately (ทันที) เนื้อเรื่องบอกให้ไปที่พักพิงบนที่สูงทันที"],
+ ["Wait until the water reaches their knees.","น้ำแค่เข่าก็ทำให้ล้มได้ จึงห้ามรอ ต้องไปทันที"],
+ ["Drive quickly through the moving water.","เนื้อเรื่องบอกว่า should not walk or drive through moving water"],
+ ["Stay upstairs with their valuable things.","การย้ายของขึ้นชั้นบนทำก่อนน้ำท่วม แต่เมื่อเจ้าหน้าที่สั่งให้ออก ต้องออกจากบ้าน"],
+ ["Swim to the nearest school.","เนื้อเรื่องบอกว่าห้ามว่ายในน้ำท่วม เพราะอาจมีหลุมลึก เศษแก้ว หรืองู"]]},
+17:{s:"What is the closest meaning of the word “shelter” as used in the passage?",ev:"There they can sleep and get food until the water goes down.",o:[["A safe place where people can stay for a while","shelter แปลว่า “ที่พักพิง” คำใบ้คือ school, temple และ they can sleep and get food"],
+ ["A bag with food and medicine","อันนี้คือ emergency bag (กระเป๋าฉุกเฉิน) ไม่ใช่ shelter"],
+ ["A boat that carries people across a river","เนื้อเรื่องไม่ได้พูดถึงเรือ shelter เป็นสถานที่ ไม่ใช่พาหนะ"],
+ ["A report about the weather","อันนี้คือ weather report (รายงานอากาศ)"],
+ ["A person who helps after a flood","shelter เป็นสถานที่ ไม่ใช่คน ดูจาก such as a school or a temple"]]},
+18:{s:"According to the passage, why is it helpful to turn off notifications while studying?",ev:"every sound or message interrupts your thinking",o:[["Messages can then no longer interrupt your thinking.","interrupt แปลว่า “ขัดจังหวะ” ถ้าปิดการแจ้งเตือน เสียงและข้อความจะไม่รบกวนความคิด"],
+ ["The battery of the phone lasts longer.","ในชีวิตจริงอาจใช่ แต่เนื้อเรื่องไม่ได้พูดถึงแบตเตอรี่ ต้องตอบตามเนื้อเรื่อง"],
+ ["The phone shows how many minutes you use it.","อันนี้เป็นอีกวิธีหนึ่งในเรื่อง (ดูเวลาใช้แอป) ไม่ใช่เหตุผลของการปิดแจ้งเตือน"],
+ ["Your homework becomes easier automatically.","การบ้านไม่ได้ง่ายขึ้นเอง เราแค่มีสมาธิดีขึ้น"],
+ ["Your parents can read your messages.","เนื้อเรื่องไม่ได้พูดถึงการให้พ่อแม่อ่านข้อความ"]]},
+19:{s:"What does the phrase “lose track of time” most nearly mean?",ev:"it is easy to lose track of time and go to bed much later than planned",o:[["Not notice how much time has passed","แปลว่า “ลืมเวลา” คำใบ้คือ go to bed much later than planned (นอนดึกกว่าที่ตั้งใจ)"],
+ ["Lose your watch at school","lose แปลว่า “ทำหาย” ก็ได้ แต่นี่เป็นสำนวน ไม่เกี่ยวกับนาฬิกาหาย"],
+ ["Arrive somewhere on time","on time แปลว่า “ตรงเวลา” ความหมายเกือบตรงข้าม"],
+ ["Plan every minute of the day","คนที่วางแผนทุกนาทีจะไม่ลืมเวลา ความหมายตรงข้าม"],
+ ["Run faster than other people","track แปลว่า “ลู่วิ่ง” ก็ได้ แต่ในสำนวนนี้ไม่เกี่ยวกับการวิ่ง"]]},
+20:{s:"Which statement best expresses the main idea of the passage?",ev:"The goal is to control the phone instead of letting the phone control you.",o:[["Students can use phones in a healthy way by setting limits and doing other activities.","ใจความสำคัญต้องครอบคลุมทั้งเรื่อง: ตั้งเวลา ปิดแจ้งเตือน และทำกิจกรรมที่ไม่ใช้จอ"],
+ ["Students should stop using phones completely.","เนื้อเรื่องบอกว่า nobody has to stop using them completely ไม่ต้องเลิกใช้"],
+ ["Phones are only useful for doing homework.","only แปลว่า “เท่านั้น” ผิด เพราะเนื้อเรื่องบอกประโยชน์อื่นด้วย เช่น คุยกับเพื่อน"],
+ ["Every student who plays games gets headaches.","เนื้อเรื่องบอกว่า some students (บางคน) ไม่ใช่ทุกคน"],
+ ["Keeping the phone outside the bedroom solves every problem.","เป็นแค่วิธีหนึ่งในเรื่อง ไม่ใช่ใจความสำคัญ และไม่ได้แก้ทุกปัญหา"]]},
+21:{s:"Why was the man arrested?",ev:"was suspected of selling fake concert tickets on the internet",o:[["He was suspected of selling fake tickets online.","suspected of แปลว่า “ถูกสงสัยว่า” ตำรวจสงสัยว่าเขาขายตั๋วปลอมทางอินเทอร์เน็ต"],
+ ["He entered the concert hall without a ticket.","คนที่เข้าฮอลล์ไม่ได้คือลูกค้า ไม่ใช่ผู้ชายคนนี้"],
+ ["He stole phones from a ticket company.","โทรศัพท์อยู่ในบ้านของเขา เนื้อเรื่องไม่ได้บอกว่าเขาขโมยมาจากบริษัท"],
+ ["He refused to sell tickets to teenagers.","ตรงข้ามกัน คนที่ซื้อส่วนใหญ่เป็นวัยรุ่น"],
+ ["He stopped a popular music show.","คอนเสิร์ตยังจัดตามปกติ แต่ตั๋วปลอมใช้เข้าไม่ได้"]]},
+22:{s:"What did police do during the investigation?",ev:"Officers searched the man's house",o:[["They searched the man's house.","เนื้อเรื่องบอกว่า Officers searched the man's house (ตำรวจค้นบ้าน)"],
+ ["They gave all the money back to the victims.","เนื้อเรื่องไม่ได้บอกว่าคืนเงินให้ผู้เสียหายแล้ว"],
+ ["They cancelled the concert.","ไม่มีการยกเลิกคอนเสิร์ตในเรื่อง"],
+ ["They closed the real ticket company.","บริษัทจริงไม่ได้ทำผิด ผู้ชายคนนี้แค่ทำเว็บไซต์เลียนแบบ"],
+ ["They bought tickets from the fake website.","คนที่ซื้อตั๋วคือผู้เสียหาย ไม่ใช่ตำรวจ"]]},
+23:{s:"The word “confiscated” in paragraph 3 is closest in meaning to ______.",ev:"confiscated three computers, eight phones, and 400,000 baht in cash",o:[["took away officially","confiscate แปลว่า “ยึด” คือเจ้าหน้าที่เอาไปตามกฎหมาย คล้ายกับคำว่า seize"],
+ ["gave back","gave back แปลว่า “คืนให้” ความหมายตรงข้าม"],
+ ["repaired","repair แปลว่า “ซ่อม” ตำรวจไม่ได้ซ่อมคอมพิวเตอร์"],
+ ["bought cheaply","แปลว่า “ซื้อในราคาถูก” ตำรวจไม่ได้ซื้อ และเงินสดก็ซื้อไม่ได้"],
+ ["broke by accident","แปลว่า “ทำพังโดยไม่ตั้งใจ” ใช้กับเงินสดไม่ได้"]]},
+24:{s:"Why did the case worry many parents?",ev:"The case worried many parents because most of the victims were teenagers.",o:[["Most of the victims were teenagers.","คำตอบอยู่หลัง because: ผู้เสียหาย (victims) ส่วนใหญ่เป็นวัยรุ่น"],
+ ["The concert finished very late at night.","เนื้อเรื่องไม่ได้พูดถึงเวลาที่คอนเสิร์ตเลิก"],
+ ["The music was too loud for children.","เนื้อเรื่องไม่ได้พูดถึงความดังของเพลง"],
+ ["The parents had made the fake website.","ผู้ชายที่ถูกจับเป็นคนทำเว็บไซต์ ไม่ใช่พ่อแม่"],
+ ["The real tickets were too expensive.","เนื้อเรื่องบอกแค่ว่าตั๋วปลอมถูกกว่าปกติ ไม่ใช่เหตุผลที่พ่อแม่กังวล"]]},
+25:{s:"Which one can best be assumed from the passage?",ev:"to be careful with prices that seem too good to be true",o:[["People who check websites and prices carefully are less likely to be cheated.","ตำรวจแนะนำให้ซื้อจากเว็บทางการและระวังราคาที่ถูกเกินไป จึงสรุปได้ว่าคนที่ตรวจสอบจะถูกโกงยากขึ้น"],
+ ["Nobody will ever buy concert tickets online again.","nobody ... ever เป็นคำที่สุดโต่งเกินไป เนื้อเรื่องยังแนะนำให้ซื้อจากเว็บทางการได้"],
+ ["Every cheap ticket on the internet is fake.","every (ทุกใบ) สุดโต่งเกินไป เนื้อเรื่องบอกแค่ให้ระวัง (be careful)"],
+ ["Police have already found everyone who helped the man.","ขัดกับเนื้อเรื่อง ตำรวจ are still looking for (ยังตามหา) คนอื่นอยู่"],
+ ["Teenagers will no longer be allowed to go to concerts.","เนื้อเรื่องไม่ได้พูดถึงการห้ามวัยรุ่นไปคอนเสิร์ต"]]},
+
+26:{s:"My grandmother keeps her jewellery in a ___ box.",o:[["beautiful old brown wooden","เรียง adjective: ความเห็น (beautiful) → อายุ (old) → สี (brown) → วัสดุ (wooden)"],
+ ["old beautiful brown wooden","ความเห็น (beautiful) ต้องมาก่อนอายุ (old)"],
+ ["wooden beautiful old brown","วัสดุ (wooden) ต้องอยู่ท้ายสุด ติดกับคำนาม"],
+ ["brown old beautiful wooden","สี (brown) ต้องอยู่หลังความเห็นและอายุ"],
+ ["beautiful brown wooden old","อายุ (old) ต้องมาก่อนสี (brown) และวัสดุ (wooden)"]]},
+27:{s:"___ the heavy traffic, we arrived at school on time.",o:[["In spite of","In spite of + คำนาม แปลว่า “ถึงแม้จะมี” รถติดหนัก แต่ก็มาถึงทันเวลา (ขัดแย้งกัน)"],
+ ["Because of","Because of แปลว่า “เพราะ” รถติดไม่ใช่เหตุผลที่ทำให้มาทันเวลา"],
+ ["Although","Although ความหมายใกล้เคียง แต่ต้องตามด้วยประโยค (ประธาน + กริยา) ไม่ใช่คำนาม"],
+ ["However","However แปลว่า “อย่างไรก็ตาม” ใช้เชื่อมสองประโยค ตามด้วยคำนามเฉย ๆ ไม่ได้"],
+ ["Unless","Unless แปลว่า “ถ้าไม่” ต้องตามด้วยประโยค และความหมายไม่เข้า"]]},
+28:{s:"If Nan ___ an umbrella with her, she would not have got wet.",o:[["had taken","If แบบที่ 3 (เรื่องในอดีตที่ไม่ได้เกิดจริง): If + had + V3, ... would have + V3"],
+ ["took","If + V2 ใช้กับ would + V1 แต่ประโยคนี้เป็น would not have got จึงต้องใช้ had taken"],
+ ["takes","takes เป็นปัจจุบัน ใช้กับ will ไม่ใช้กับ would have"],
+ ["had not taken","ความหมายผิด “ถ้าไม่ได้เอาร่มไป ก็คงไม่เปียก” ไม่สมเหตุสมผล"],
+ ["would have taken","ในส่วนที่มี If ไม่ใช้ would have แบบนี้ would have อยู่อีกส่วนหนึ่งของประโยค"]]},
+29:{s:"The cakes ___ by my aunt were sold out within an hour.",o:[["made","ย่อมาจาก which were made ใช้ V3 เพราะเค้ก “ถูกทำ” โดยป้า"],
+ ["making","-ing ใช้เมื่อคำนามทำเอง แต่เค้กทำตัวเองไม่ได้ ต้อง “ถูกทำ” (V3)"],
+ ["were made","ประโยคมีกริยาหลัก were sold out แล้ว จะมี were made อีกตัวโดยไม่มี which ไม่ได้"],
+ ["which made","which made แปลว่า “ซึ่งทำ” ถ้าใช้ which ต้องเป็น which were made (ถูกทำ)"],
+ ["make","make เป็นช่อง 1 แต่ by my aunt บอกว่าต้องเป็นรูปถูกกระทำ (V3)"]]},
+30:{s:"Please ___ your shoes before you enter the temple.",o:[["take off","take off แปลว่า “ถอด” ถอดรองเท้าก่อนเข้าวัด"],
+ ["put on","put on แปลว่า “สวม / ใส่” ความหมายตรงข้าม"],
+ ["take after","take after แปลว่า “หน้าตาหรือนิสัยเหมือน” เช่น เหมือนพ่อ"],
+ ["take over","take over แปลว่า “เข้ามาควบคุมหรือรับช่วงต่อ”"],
+ ["turn off","turn off แปลว่า “ปิด” ใช้กับไฟหรือเครื่องใช้ไฟฟ้า ไม่ใช้กับรองเท้า"]]},
+31:{s:"The girl ___ bicycle was stolen went to the police station.",o:[["whose","whose แสดงความเป็นเจ้าของ = จักรยาน “ของ” เด็กผู้หญิงคนนั้น ตามด้วยคำนามทันที"],
+ ["who","who แทนคนที่เป็นประธาน ต้องตามด้วยกริยา แต่ข้างหลังเป็นคำนาม bicycle"],
+ ["whom","whom แทนคนที่เป็นกรรม ไม่ได้แสดงความเป็นเจ้าของ"],
+ ["which","which ใช้แทนสิ่งของหรือสัตว์ ไม่ใช้แทนคน (the girl)"],
+ ["her","her แปลว่า “ของเธอ” แต่ใช้เชื่อมประโยคไม่ได้ ต้องใช้ whose"]]},
+32:{s:"Ploy wishes she ___ taller so that she could reach the top shelf.",o:[["were","wish + V2 ใช้กับสิ่งที่ไม่จริงในปัจจุบัน และ verb to be ใช้ were ได้กับทุกประธาน"],
+ ["is","หลัง wish ต้องถอยเป็นอดีต ใช้ is ไม่ได้ เพราะจริง ๆ แล้วพลอยไม่สูง"],
+ ["will be","หลัง wish แบบนี้ไม่ใช้ will ต้องใช้ were"],
+ ["be","be ต้องผันตามโครงสร้าง wish เป็น were"],
+ ["has been","has been เป็น present perfect ไม่ใช้หลัง wish"]]},
+33:{s:"If I ___ a million baht, I would build a library for my school.",o:[["had","If แบบที่ 2 (สมมติสิ่งที่ไม่จริงตอนนี้): If + V2, ... would + V1"],
+ ["have","If + V1 ใช้กับ will แต่ประโยคนี้มี would จึงต้องใช้ had"],
+ ["will have","ในส่วนที่มี If แบบนี้ไม่ใช้ will"],
+ ["would have","would อยู่ในอีกส่วนหนึ่งแล้ว ในส่วนที่มี If ใช้ V2"],
+ ["having","having ไม่ใช่กริยาแท้ ในส่วนที่มี If ต้องมีกริยาที่ผันแล้ว"]]},
+34:{s:"Our school trip starts ___ 7 o'clock ___ Monday morning.",o:[["at / on","at + เวลาบนนาฬิกา (at 7 o'clock) และ on + วัน (on Monday morning)"],
+ ["on / at","สลับกัน on ใช้กับวัน ส่วน at ใช้กับเวลาบนนาฬิกา"],
+ ["in / on","in ใช้กับเดือน ปี หรือ in the morning ไม่ใช้กับ 7 o'clock"],
+ ["at / in","ใช้ in the morning ได้ แต่ถ้ามีชื่อวันอยู่ด้วยต้องใช้ on Monday morning"],
+ ["on / in","7 o'clock ใช้ at และ Monday morning ใช้ on ผิดทั้งสองช่อง"]]},
+35:{s:"___ if I sit here? All the other seats are taken.",o:[["Do you mind","Do you mind if I ...? ใช้ขออนุญาตอย่างสุภาพ แปลว่า “จะรังเกียจไหมถ้าฉัน...”"],
+ ["Could you","Could you ต้องตามด้วยกริยาช่อง 1 เช่น Could you help me? ไม่ใช่ if"],
+ ["May I","May I ต้องตามด้วยกริยาช่อง 1 เช่น May I sit here? ไม่ใช่ if"],
+ ["Would you like","Would you like ใช้เสนอหรือเชิญ เช่น Would you like some tea? ไม่ใช้ขออนุญาต"],
+ ["Please","Please ใช้กับคำขอ เช่น Please sit here. ไม่ตามด้วย if I ในคำถามแบบนี้"]]},
+36:{s:"Dad cooked dinner at home ___ ordering a pizza.",o:[["instead of","instead of + V-ing แปลว่า “แทนที่จะ” พ่อทำอาหารเองแทนที่จะสั่งพิซซ่า"],
+ ["instead","instead ไม่มี of จะวางท้ายหรือต้นประโยค ถ้าตามด้วย V-ing ต้องมี of"],
+ ["despite of","ไม่มีคำนี้ในภาษาอังกฤษ ใช้ despite หรือ in spite of"],
+ ["unless","unless แปลว่า “ถ้าไม่” ต้องตามด้วยประโยค (ประธาน + กริยา)"],
+ ["because","because ต้องตามด้วยประโยค (ประธาน + กริยา) และความหมายไม่เข้า"]]},
+37:{s:"___ Fah ___ Mint are good at badminton. They won the doubles match together.",o:[["Both / and","both A and B แปลว่า “ทั้งคู่” ใช้กับกริยาพหูพจน์ are และทั้งสองคนชนะด้วยกัน"],
+ ["Neither / nor","neither ... nor แปลว่า “ไม่ทั้งคู่” ขัดกับที่ทั้งสองคนชนะการแข่ง"],
+ ["Either / or","either ... or แปลว่า “คนใดคนหนึ่ง” แต่ทั้งสองคนเล่นเก่ง"],
+ ["Both / or","both ต้องคู่กับ and เสมอ ไม่คู่กับ or"],
+ ["Either / and","either ต้องคู่กับ or เสมอ ไม่คู่กับ and"]]},
+38:{s:"When I entered the library, two students ___ at the back table.",o:[["were quietly reading","เหตุการณ์ที่กำลังเกิดในอดีตใช้ were + V-ing และใช้ adverb (quietly) ขยายกริยา"],
+ ["were quiet reading","quiet เป็น adjective ถ้าขยายกริยา reading ต้องใช้ adverb คือ quietly"],
+ ["was quietly reading","two students เป็นพหูพจน์ ต้องใช้ were ไม่ใช่ was"],
+ ["are quietly reading","entered เป็นอดีต จึงต้องใช้ were ไม่ใช่ are"],
+ ["quietly were read","were read แปลว่า “ถูกอ่าน” แต่นักเรียนเป็นคนอ่าน ต้องใช้ were reading"]]},
+39:{s:"After the accident, we saw the nurses ___ people at the roadside.",o:[["help the injured","see + คน + V1 (help) และ injured (V3) แปลว่า “ที่บาดเจ็บ”"],
+ ["helped the injured","หลัง saw + คน ใช้ V1 หรือ V-ing ไม่ใช้ V2"],
+ ["to help the injured","หลัง see + คน ไม่ใช้ to ใช้ help เฉย ๆ"],
+ ["help the injuring","injuring แปลว่า “ที่ทำให้บาดเจ็บ” คนที่บาดเจ็บต้องใช้ V3 คือ injured"],
+ ["helping the injure","injure เป็นกริยา ใช้ขยายคำนาม people ไม่ได้ ต้องใช้ injured"]]},
+40:{s:"My brother dislikes ___ up early, but he has promised ___ late for school again.",o:[["getting / not to be","dislike + V-ing และ promise + (not) to + V1 โดย not อยู่หน้า to"],
+ ["to get / not to be","หลัง dislike ใช้ V-ing (getting) ไม่ใช้ to + V1"],
+ ["getting / not being","ช่องแรกถูก แต่หลัง promise ต้องใช้ to + V1 คือ not to be"],
+ ["get / not to be","หลัง dislike ต้องเติม -ing เป็น getting"],
+ ["getting / don't be","ช่องแรกถูก แต่หลัง promise ใช้ not to be ไม่ใช่ don't be"]]},
+
+41:{o:[["recipe","recipe แปลว่า “สูตรอาหาร” อยู่ในครัว ส่วนคำอื่นเป็นของที่ใช้ในโรงพยาบาล"],
+ ["bandage","bandage แปลว่า “ผ้าพันแผล” เป็นของในโรงพยาบาลเหมือนคำอื่น"],
+ ["thermometer","thermometer แปลว่า “ปรอทวัดไข้” เป็นของในโรงพยาบาลเหมือนคำอื่น"],
+ ["medicine","medicine แปลว่า “ยา” เป็นของในโรงพยาบาลเหมือนคำอื่น"],
+ ["syringe","syringe แปลว่า “เข็มฉีดยา” เป็นของในโรงพยาบาลเหมือนคำอื่น"]]},
+42:{o:[["tiny","tiny แปลว่า “เล็กมาก” ส่วนคำอื่นแปลว่า “ใหญ่มาก” ทั้งหมด"],
+ ["huge","huge แปลว่า “ใหญ่มาก” อยู่กลุ่มเดียวกับอีกสามคำ"],
+ ["enormous","enormous แปลว่า “ใหญ่มหึมา” อยู่กลุ่มเดียวกับอีกสามคำ"],
+ ["giant","giant แปลว่า “ยักษ์ / ใหญ่ยักษ์” อยู่กลุ่มเดียวกับอีกสามคำ"],
+ ["massive","massive แปลว่า “ใหญ่โตมาก” อยู่กลุ่มเดียวกับอีกสามคำ"]]},
+43:{o:[["passenger","passenger แปลว่า “ผู้โดยสาร” แค่นั่งไป ส่วนคำอื่นเป็นคนที่ขับหรือควบคุมยานพาหนะ"],
+ ["pilot","pilot แปลว่า “นักบิน” เป็นคนขับเครื่องบิน อยู่กลุ่มเดียวกับอีกสามคำ"],
+ ["captain","captain แปลว่า “กัปตัน” เป็นคนควบคุมเรือหรือเครื่องบิน"],
+ ["driver","driver แปลว่า “คนขับรถ” อยู่กลุ่มเดียวกับอีกสามคำ"],
+ ["cyclist","cyclist แปลว่า “คนขี่จักรยาน” เป็นคนควบคุมจักรยานเอง"]]},
+44:{o:[["however","however แปลว่า “อย่างไรก็ตาม” บอกความขัดแย้ง ส่วนคำอื่นแปลว่า “ดังนั้น” บอกผลลัพธ์"],
+ ["therefore","therefore แปลว่า “ดังนั้น” บอกผลลัพธ์เหมือนอีกสามคำ"],
+ ["consequently","consequently แปลว่า “ผลก็คือ” บอกผลลัพธ์เหมือนอีกสามคำ"],
+ ["thus","thus แปลว่า “ดังนั้น” บอกผลลัพธ์เหมือนอีกสามคำ"],
+ ["as a result","as a result แปลว่า “ผลก็คือ” บอกผลลัพธ์เหมือนอีกสามคำ"]]},
+45:{o:[["listen","listen แปลว่า “ฟัง” ใช้หู ส่วนคำอื่นเป็นการใช้เสียงหรือปากพูด"],
+ ["whisper","whisper แปลว่า “กระซิบ” เป็นวิธีพูดแบบหนึ่ง"],
+ ["shout","shout แปลว่า “ตะโกน” เป็นวิธีพูดแบบหนึ่ง"],
+ ["mumble","mumble แปลว่า “พูดพึมพำ” เป็นวิธีพูดแบบหนึ่ง"],
+ ["speak","speak แปลว่า “พูด” อยู่กลุ่มเดียวกับอีกสามคำ"]]},
+46:{s:"The ___ from Bangkok to Chiang Mai takes about eleven hours by train.",o:[["journey","journey แปลว่า “การเดินทาง” จากที่หนึ่งไปอีกที่หนึ่ง เป็นคำนามนับได้"],
+ ["travel","travel ส่วนใหญ่ใช้เป็นกริยา “เดินทาง” ถ้าพูดถึงการเดินทางหนึ่งครั้งใช้ journey หรือ trip"],
+ ["road","road แปลว่า “ถนน” แต่ที่นี่เดินทางโดยรถไฟ (by train)"],
+ ["direction","direction แปลว่า “ทิศทาง” ทิศทางไม่ได้ใช้เวลา 11 ชั่วโมง"],
+ ["passenger","passenger แปลว่า “ผู้โดยสาร” ไม่เข้ากับ takes about eleven hours"]]},
+47:{s:"The scientist made an important ___ that may help sick people.",o:[["discovery","make a discovery แปลว่า “ค้นพบ” การค้นพบสำคัญที่อาจช่วยคนป่วย"],
+ ["discover","discover เป็นกริยา แต่หลัง an important ต้องเป็นคำนาม คือ discovery"],
+ ["illness","illness แปลว่า “ความเจ็บป่วย” ไม่ช่วยคนป่วย และไม่ใช้กับ make"],
+ ["advice","advice แปลว่า “คำแนะนำ” นับไม่ได้ จึงไม่ใช้ an และใช้กับ give ไม่ใช่ make"],
+ ["holiday","holiday แปลว่า “วันหยุด” ไม่ได้ช่วยรักษาคนป่วย และไม่ใช้กับ make"]]},
+48:{s:"The football match was ___ until next Saturday because the field was flooded.",o:[["postponed","postpone แปลว่า “เลื่อนออกไป” คำใบ้คือ until next Saturday (ไปเป็นวันเสาร์หน้า)"],
+ ["cancelled","cancel แปลว่า “ยกเลิก” คือไม่แข่งเลย แต่ประโยคนี้บอกวันแข่งใหม่"],
+ ["finished","finish แปลว่า “เสร็จ / จบ” สนามน้ำท่วม จึงยังไม่ได้แข่ง"],
+ ["invited","invite แปลว่า “เชิญ” ใช้กับคน ไม่ใช้กับการแข่งขัน"],
+ ["repaired","repair แปลว่า “ซ่อม” ใช้กับสิ่งของ ไม่ใช้กับการแข่งขัน"]]},
+49:{s:"The instructions were so ___ that nobody knew what to do first.",o:[["confusing","confusing แปลว่า “น่าสับสน” -ing ใช้กับสิ่งที่ทำให้เรารู้สึกแบบนั้น"],
+ ["confused","confused แปลว่า “รู้สึกสับสน” -ed ใช้กับคนที่รู้สึก แต่ instructions เป็นสิ่งของ"],
+ ["clear","clear แปลว่า “ชัดเจน” ถ้าชัดเจนทุกคนจะรู้ว่าต้องทำอะไร"],
+ ["helpful","helpful แปลว่า “มีประโยชน์” ขัดกับ nobody knew what to do"],
+ ["polite","polite แปลว่า “สุภาพ” ไม่ใช่เหตุผลที่ทำให้คนไม่เข้าใจ"]]},
+50:{s:"The twins have so many ___ that even their teacher cannot tell them apart.",o:[["similarities","similarities แปลว่า “ความเหมือนกัน” เหมือนกันมากจนครูแยกไม่ออก (tell apart = แยกออก)"],
+ ["differences","differences แปลว่า “ความแตกต่าง” ถ้าแตกต่างมาก ครูจะแยกออกได้ง่าย"],
+ ["arguments","arguments แปลว่า “การทะเลาะกัน” ไม่ทำให้ครูแยกไม่ออก"],
+ ["advantages","advantages แปลว่า “ข้อดี” ไม่เกี่ยวกับหน้าตาที่เหมือนกัน"],
+ ["decisions","decisions แปลว่า “การตัดสินใจ” ไม่เข้ากับความหมาย"]]}
+};
+
+/* ---------- Poster zu Frage 11 und 12 ---------- */
+const P='fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"';
+const sign=x=>`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#14549c"/>${x}</svg>`;
+const desk=`<path ${P} stroke-width="7" d="M22 38h76M28 38v54M92 38v54"/>`;
+const ban=x=>`<svg viewBox="0 0 60 60" aria-hidden="true">${x}<circle cx="30" cy="30" r="26" fill="none" stroke="#d2181f" stroke-width="5"/><path d="M12 12l36 36" stroke="#d2181f" stroke-width="5"/></svg>`;
+const K='fill="none" stroke="#14213d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"';
+const POSTER={steps:[
+ ["s1","1. Drop","Drop to the floor on your hands and knees.",sign(`<circle cx="91" cy="45" r="9" fill="#fff"/><path ${P} d="M79 56L44 58M78 58v26M44 58l4 25-22 1"/>`)],
+ ["s2","2. Cover","Get under a strong desk and protect your head and neck.",sign(desk+`<circle cx="74" cy="65" r="8" fill="#fff"/><path ${P} stroke-width="7" d="M58 71L45 73l12 16H40M58 71l1-22h20"/>`)],
+ ["s2","3. Hold on","Hold on to the desk until the shaking stops.",sign(desk+`<circle cx="66" cy="58" r="8" fill="#fff"/><path ${P} stroke-width="7" d="M56 69L44 72l12 17H40M57 71l33-1"/><path ${P} stroke-width="4" d="M14 52l-4 6 5 6-4 6M106 52l4 6-5 6 4 6"/>`)],
+ ["s4","4. Go outside","When your teacher says it is safe, walk to the open field.",sign(`<circle cx="46" cy="30" r="9" fill="#fff"/><path ${P} d="M46 46v24M46 70L34 94M46 70l13 24M46 48L34 62M46 48l14 11"/><path ${P} stroke-width="7" d="M72 60h26M88 49l11 11-11 11"/>`)]],
+ rem:[
+ ["r1","Stay away from windows.",ban(`<path ${K} d="M17 15h26v30H17zM30 15v30M17 30h26"/>`)],
+ ["r2","Do not use the lift.",ban(`<path ${K} d="M17 14h26v32H17z"/><path d="M23 28l7-9 7 9zM23 33l7 9 7-9z" fill="#14213d"/>`)],
+ ["r3","Do not run or push.",ban(`<circle cx="36" cy="16" r="4" fill="#14213d"/><path ${K} d="M32 23l-5 11 8 5-2 9M27 34l-4 6h-7M32 24l-9 2-3 6M32 24l5 6 6-1"/>`)],
+ ["r4","Stay with your class. Your teacher will count everyone.",`<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#0b8043"/><g fill="#fff"><circle cx="30" cy="20" r="6"/><circle cx="16" cy="25" r="5"/><circle cx="44" cy="25" r="5"/><path d="M20 44V34a6 6 0 016-6h8a6 6 0 016 6v10zM8 42v-6a5 5 0 015-5h4v11zM52 42v-6a5 5 0 00-5-5h-4v11z"/></g></svg>`]]};
+
+/* ---------- Zustand ---------- */
+const KEY="english-practice-test-1",$=id=>document.getElementById(id);
+const fresh=()=>({seed:Math.floor(Math.random()*1e9),ans:{},shown:{},all:{},salt:{},cur:1,view:"q",queue:null});
+let S=fresh(),arm=0,pop=null;
+const nice=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"([^"]*)"/g,"“$1”").replace(/'/g,"’");
+const partOf=n=>PARTS.find(p=>n>=p.from&&n<=p.to);
+const picks=n=>S.ans[n]||[];
+const solved=n=>picks(n).includes(0)||!!S.shown[n];
+const first=n=>picks(n)[0]===0;                       // beim ersten Klick richtig
+const touched=n=>picks(n).length>0||!!S.shown[n];
+const fmt=x=>(Math.round(x*10)/10).toString();
+function order(n){                                     // feste Mischung je Runde und Frage
+ let a=(S.seed+n*7919+(S.salt[n]||0)*104729)>>>0;
+ const rnd=()=>{a=a+0x6D2B79F5>>>0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const o=[0,1,2,3,4];for(let i=4;i>0;i--){const j=Math.floor(rnd()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+ return o}
+const range=p=>Array.from({length:p.to-p.from+1},(_,i)=>p.from+i);
+const ALL=Array.from({length:50},(_,i)=>i+1);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- Anzeige ---------- */
+function gap(n,i){const a=Q[n].o[0][0];
+ if(solved(n)){const s=a.split(" / ");return `<span class="gap done">${nice(i==null||s.length<2?a:s[i])}</span>`}
+ return `<span class="gap${i==null&&n!==S.cur?"":" now"}">${i==null?n:"&nbsp;"}</span>`}
+function context(n){
+ const d=DIALOGS.find(d=>d.ids.includes(n));
+ if(d)return `<div class="text"><h2 lang="en">${nice(d.title)}</h2><div class="body"><dl lang="en">${d.lines.map(([w,l])=>`<dt>${w}</dt><dd>${nice(l).replace(/\{(\d+)\}/g,(_,k)=>gap(+k))}</dd>`).join("")}</dl></div></div>`;
+ const t=TEXTS.find(t=>t.ids.includes(n));if(!t)return"";
+ const ev=solved(n)?Q[n].ev:"";
+ if(t.poster)return `<div class="text pic"><h2 lang="en">${t.title}</h2><div class="poster" lang="en"><div class="steps">${POSTER.steps.map(([k,b,x,g])=>`<div class="${k===ev?"hit":""}">${g}<b>${b}</b>${x}</div>`).join("")}</div><h4>Important reminders</h4><div class="rem">${POSTER.rem.map(([k,x,g])=>`<div class="${k===ev?"hit":""}">${g}${x}</div>`).join("")}</div></div></div>`;
+ return `<div class="text"><h2><span lang="en">${nice(t.title)}</span>${t.note?`<small>${t.note}</small>`:""}</h2><div class="body" id="body" tabindex="0" lang="en">${t.paras.map(p=>`<p>${ev?nice(p).replace(nice(ev),m=>`<mark>${m}</mark>`):nice(p)}</p>`).join("")}</div></div>`}
+function stem(n){
+ if(n<=10)return "Choose the best answer for blank "+n+".";
+ if(n>=41&&n<=45)return `<span>Which word is the odd one out? <span lang="th" style="font-weight:500">คำไหนไม่เข้าพวก</span></span>`;
+ let i=0;const two=(Q[n].s.match(/_{3,}/g)||[]).length>1;
+ return nice(Q[n].s).replace(/_{3,}/g,()=>{const k=two?i++:0;return gap(n,k)})}
+function option(n,idx,pos){
+ const q=Q[n].o[idx],done=solved(n),mine=picks(n).includes(idx);
+ const c=idx===0?(done?"ok":""):(mine?"no":""),why=c||(done&&S.all[n]);
+ const head=c==="ok"?(picks(n).includes(0)?"ถูกต้อง!":"เฉลย"):c==="no"?"ยังไม่ถูก":"";
+ return `<button class="opt ${c}${pop===idx?" pop":""}" data-i="${idx}" ${done||mine?'aria-disabled="true"':""}><span class="bub">${c==="ok"?"✓":c==="no"?"✕":pos+1}</span><span lang="en">${nice(q[0])}</span>${why?`<span class="why">${head?`<b>${head}</b>`:""}${nice(q[1])}</span>`:""}</button>`}
+function nextOf(n){const l=S.queue||ALL,i=l.indexOf(n);return i<0?(n<50?n+1:0):(l[i+1]||0)}
+function prevOf(n){const l=S.queue||ALL,i=l.indexOf(n);return i<0?(n>1?n-1:0):(l[i-1]||0)}
+function question(){
+ const n=S.cur,p=partOf(n),done=solved(n),ctx=context(n);
+ const two=n>=11&&n<=25;
+ return `<div class="work ${two?"two":""}">${two?ctx:`<p class="hint">${n>40?(n<46?"มีสี่คำที่อยู่กลุ่มเดียวกัน เลือกคำที่ไม่เข้าพวก":"เลือกคำศัพท์ที่เหมาะกับประโยค"):p.hint}</p>${ctx}`}
+ <div class="q" id="q"><p class="stem" lang="en"><b>${n}</b><span>${stem(n)}</span></p>
+ <div class="opts">${order(n).map((x,i)=>option(n,x,i)).join("")}</div>
+ ${!done&&picks(n).length?`<p class="again">ลองเลือกใหม่อีกครั้ง หรือกด Show answer เพื่อดูเฉลย</p>`:""}
+ <div class="bar"><button class="btn" data-go="${prevOf(n)}" ${prevOf(n)?"":"disabled"}>Back</button>
+ ${done?(S.all[n]?"":`<button class="btn" id="all">Explain all</button>`):`<button class="btn" id="show">Show answer</button>`}
+ <button class="btn ${done?"main":""}" id="next" style="margin-left:auto">${nextOf(n)?"Next":"Results"}</button></div></div></div>`}
+const earned=p=>range(p).filter(first).length*p.pts;
+const total=()=>PARTS.reduce((s,p)=>s+earned(p),0);
+function results(){
+ const wrong=ALL.filter(n=>touched(n)&&!first(n)),open=ALL.filter(n=>!touched(n)).length;
+ return `<div class="res"><h2>${fmt(total())} / 100 คะแนน</h2>
+ <p class="hint">นับเฉพาะข้อที่ตอบถูกตั้งแต่คลิกแรก${open?` ยังไม่ได้ทำอีก ${open} ข้อ`:""}</p>
+ ${PARTS.map(p=>{const m=(p.to-p.from+1),k=range(p).filter(first).length;return `<div class="prow"><span><b>${p.name}</b> ${p.th} ถูก ${k} จาก ${m} ข้อ</span><b>${fmt(earned(p))} / ${fmt(m*p.pts)}</b><div><i style="width:${k/m*100}%"></i></div></div>`}).join("")}
+ ${wrong.length?`<h3>ข้อที่ควรทบทวน</h3><div class="miss">${wrong.map(n=>`<button data-go="${n}"><b>${n}</b><span lang="en">${n>10&&(n<41||n>45)?nice(Q[n].s).replace(/_{3,}/g,"…"):n<11?nice(DIALOGS.find(d=>d.ids.includes(n)).title):"Odd one out"}<strong>${nice(Q[n].o[0][0])}</strong></span></button>`).join("")}</div>`:open===50?"":`<h3>ยังไม่มีข้อที่ผิด เก่งมาก!</h3>`}
+ <div class="acts">${wrong.length?`<button class="btn main" id="redo">Practise mistakes · ทำข้อที่ผิดอีกครั้ง</button>`:""}${open?`<button class="btn ${wrong.length?"":"main"}" data-go="${ALL.find(n=>!touched(n))}">Continue · ทำต่อ</button>`:""}</div></div>`}
+function draw(){
+ const res=S.view==="r",did=ALL.filter(touched).length,good=ALL.filter(first).length;
+ $("work").innerHTML=res?results():question();
+ $("score").innerHTML=`<b>${good}</b> ถูก <b style="margin-left:.3em">${did-good}</b> ผิด<span>ทำแล้ว ${did} จาก 50 ข้อ</span>`;
+ $("track").style.setProperty("--p",did/50*100+"%");
+ $("tabs").innerHTML=PARTS.map(p=>`<button data-go="${range(p).find(n=>!touched(n))||p.from}" data-part aria-current="${!res&&p===partOf(S.cur)}"><span lang="en">${p.name}</span><small>${range(p).filter(touched).length}/${p.to-p.from+1}</small></button>`).join("");
+ $("sheet").innerHTML=ALL.map(n=>`<button class="r" data-go="${n}" aria-label="Question ${n}${touched(n)?first(n)?", ถูก":", ผิด":""}" aria-current="${!res&&n===S.cur}"><b>${n}</b>${order(n).map(x=>`<i class="${x===0?(solved(n)?(first(n)?"ok":"late"):""):(picks(n).includes(x)?"no":"")}"></i>`).join("")}</button>`).join("");
+ $("reset").textContent=arm?"Sure? · กดอีกครั้งเพื่อยืนยัน":"Start again · เริ่มใหม่";
+ const m=document.querySelector("#body mark"),b=$("body");
+ if(m&&b.scrollHeight>b.clientHeight+4)b.scrollTop=m.offsetTop-50;
+ pop=null}
+function go(n,keep){if(!keep&&S.queue&&!S.queue.includes(n))S.queue=null;
+ const same=TEXTS.some(t=>t.ids.includes(n)&&t.ids.includes(S.cur))&&S.view==="q",old=$("body")?.scrollTop||0;
+ S.cur=n;S.view="q";arm=0;save();draw();
+ if(same&&$("body"))$("body").scrollTop=old;
+ const box=innerWidth<1120&&same?$("q"):$("work"),y=box.getBoundingClientRect().top;
+ if(y<0||y>innerHeight*.6)box.scrollIntoView({block:"start"})}
+function result(){S.view="r";S.queue=null;arm=0;save();draw();scrollTo(0,0)}
+function pick(i){const n=S.cur;if(S.view!=="q"||solved(n)||picks(n).includes(i))return;
+ S.ans[n]=[...picks(n),i];pop=i;save();draw();
+ $("live").textContent=(i?"ยังไม่ถูก ":"ถูกต้อง! ")+Q[n].o[i][1];
+ (i?document.querySelector(`.opt[data-i="${i}"]`):$("next")).focus({preventScroll:true});
+ document.querySelector(`.opt[data-i="${i}"]`).scrollIntoView({block:"nearest"})}
+const step=()=>{const n=nextOf(S.cur);n?go(n,true):result()};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
+ if(b.dataset.i!=null)return pick(+b.dataset.i);
+ if(b.dataset.go){if(+b.dataset.go)go(+b.dataset.go,b.closest(".bar"));return}
+ if(b.id!=="reset"&&arm){arm=0}
+ if(b.id==="next")step();
+ else if(b.id==="show"){S.shown[S.cur]=true;pop=0;save();draw();$("live").textContent="เฉลย "+Q[S.cur].o[0].join(" ");$("next").focus({preventScroll:true})}
+ else if(b.id==="all"){S.all[S.cur]=true;save();draw()}
+ else if(b.id==="toResult")result();
+ else if(b.id==="redo"){const l=ALL.filter(n=>touched(n)&&!first(n));
+  for(const n of l){delete S.ans[n];delete S.shown[n];delete S.all[n];S.salt[n]=(S.salt[n]||0)+1}
+  S.queue=l;go(l[0],true);scrollTo(0,0)}
+ else if(b.id==="reset"){if(arm){S=fresh();arm=0;save();draw();scrollTo(0,0)}else{arm=1;draw();$("reset").focus()}}});
+document.addEventListener("keydown",e=>{if(S.view!=="q"||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key>="1"&&e.key<="5")pick(order(S.cur)[e.key-1]);
+ else if(e.target.id==="body")return;
+ else if(e.key==="ArrowRight")step();
+ else if(e.key==="ArrowLeft"&&prevOf(S.cur))go(prevOf(S.cur),true)});
+function start(d){try{const o=d&&d.ans?d:JSON.parse(localStorage.getItem(KEY)||"null");if(o&&o.ans&&Q[o.cur])S={...fresh(),...o}}catch(e){}save();draw()}
+start();
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?.(d=>{if(d&&d.ans)start(d)});
+}
+</script>
+</body>
+</html>
